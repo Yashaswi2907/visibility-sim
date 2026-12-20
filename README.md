@@ -294,4 +294,3 @@ Open-source libraries listed above (MIT/BSD/Apache/OFL licences). Road data © O
 contributors (ODbL). Weather data by Open-Meteo.com (CC BY 4.0). Elevation: Terrain Tiles, Registry of
 Open Data on AWS. Basemap: Google Maps (when configured). Details in
 [docs/data_sources.md](docs/data_sources.md).
-**AI coding tools:** this project was written with the help of Claude (Anthropic).
