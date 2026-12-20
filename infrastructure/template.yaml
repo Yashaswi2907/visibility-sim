@@ -135,6 +135,9 @@ Resources:
         Api:
           Type: HttpApi
           Properties: { ApiId: !Ref HttpApi, Path: "/{proxy+}", Method: ANY }
+        Root:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Path: "/", Method: GET }
     Metadata:
       DockerContext: ..
       Dockerfile: backend/Dockerfile
