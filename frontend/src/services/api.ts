@@ -1,4 +1,4 @@
-import type { RouteAnalysis, RouteProgress, PlaceRef, WhenChoice, PlainSummary, Trip, PlatformStatus,
+import type { SavedPlace, RouteAnalysis, RouteProgress, PlaceRef, WhenChoice, PlainSummary, Trip, PlatformStatus,
   GeoSearchResult, RegionDef, RegionSummary, RoadNetworkResponse, WeatherDatasetResponse,
   AuditLog, OptReport, Page, PreviewResponse, ResultsResponse, Scenario, ScenarioParams, SimulationRecord,
   SystemConfig, SystemHealth, User, UserDashboard, OptimizerChoice, OptMethod,
@@ -73,7 +73,8 @@ const qs = (o: Record<string, unknown>) => {
 
 export const api = {
   // auth
-  register: (b: { email: string; name: string; password: string }) => request<{ user: User; csrf_token: string }>("POST", "/api/auth/register", b),
+  forgotPassword: (email: string) => request<{ email_delivery: boolean; message: string }>("POST", "/api/auth/forgot-password", { email }),
+  register: (b: { email: string; name: string; password: string; accepted_terms?: boolean }) => request<{ user: User; csrf_token: string }>("POST", "/api/auth/register", b),
   userLogin: (b: { email: string; password: string }) => request<{ user: User; redirect: string }>("POST", "/api/auth/user/login", b),
   adminLogin: (b: { email: string; password: string }) => request<{ user: User; redirect: string }>("POST", "/api/auth/admin/login", b),
   authProviders: () => request<{ google: { enabled: boolean; client_id: string | null } }>("GET", "/api/auth/providers"),
@@ -141,6 +142,12 @@ export const api = {
     recheck: (id: string, departure = "now") => request<SimulationRecord>("POST", `/api/trips/${id}/recheck`, { departure }),
     remove: (id: string) => request<void>("DELETE", `/api/trips/${id}`),
   },
+  places: {
+    list: () => request<{ items: SavedPlace[] }>("GET", "/api/places"),
+    create: (b: { label: string; name: string; lat: number; lon: number }) => request<SavedPlace>("POST", "/api/places", b),
+    update: (id: string, b: Partial<{ label: string; name: string; lat: number; lon: number }>) => request<SavedPlace>("PATCH", `/api/places/${id}`, b),
+    remove: (id: string) => request<void>("DELETE", `/api/places/${id}`),
+  },
   platform: () => request<PlatformStatus>("GET", "/api/public/platform"),
   routes: {
     analyze: (b: { origin: PlaceRef; destination: PlaceRef; departure: string }) => request<SimulationRecord>("POST", "/api/routes/analyze", b),
@@ -169,6 +176,7 @@ export const api = {
     user: (id: string) => request<{ user: User; simulation_stats: Record<string, number>; simulations: SimulationRecord[]; private_scenarios: number }>("GET", `/api/admin/users/${id}`),
     setStatus: (id: string, is_active: boolean) => request<User>("PATCH", `/api/admin/users/${id}/status`, { is_active }),
     setRole: (id: string, role: string) => request<User>("PATCH", `/api/admin/users/${id}/role`, { role }),
+    resetPassword: (id: string) => request<{ user: User; temporary_password: string }>("POST", `/api/admin/users/${id}/reset-password`),
     simulations: (p: { status?: string; user_id?: string; scenario?: string; search?: string; page?: number; page_size?: number }) =>
       request<Page<SimulationRecord>>("GET", `/api/admin/simulations${qs(p)}`),
     cancel: (id: string) => request<SimulationRecord>("POST", `/api/admin/simulations/${id}/cancel`),

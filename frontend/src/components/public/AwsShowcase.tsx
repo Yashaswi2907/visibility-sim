@@ -14,7 +14,7 @@ interface NodeInfo { id: NodeId; title: string; role: string; icon: typeof Zap; 
 const NODES: NodeInfo[] = [
   { id: "user", title: "User", role: "Browser", icon: Monitor, x: 60, y: 140, does: "Enters a start, a destination and a departure time and presses Find safest route (or checks one place).", uses: "User Portal, Admin Portal, public pages." },
   { id: "frontend", title: "Frontend", role: "React app", icon: Boxes, x: 200, y: 140, does: "Sends API requests and polls for job status, then draws the map, 3D twin and reports.", uses: "Served from the build folder (locally) or any static host. It is not part of the SAM stack." },
-  { id: "api_gateway", title: "API Gateway", role: "HTTP API", icon: Network, x: 340, y: 140, aws: true, does: "API Gateway provides the entry point for frontend requests to the backend services.", uses: "Every /api/* call, for example POST /api/checks, is routed to the API Lambda.", io: ["HTTPS request", "Lambda event"] },
+  { id: "api_gateway", title: "API Gateway", role: "HTTP API", icon: Network, x: 340, y: 140, aws: true, does: "API Gateway provides the entry point for frontend requests to the backend services.", uses: "Every /api/* call, for example POST /api/routes/analyze, is routed to the API Lambda.", io: ["HTTPS request", "Lambda event"] },
   { id: "lambda", title: "AWS Lambda", role: "API + worker", icon: Zap, x: 480, y: 140, aws: true, does: "Two Lambda functions. The API function validates requests, checks the login and stores a job. The worker function is invoked asynchronously and runs the simulation, so nothing waits on a long request.", uses: "Route analysis: OSRM routes + Open-Meteo weather → fog → visibility → risk → ranking. Place checks and the lab also run Greedy/MILP planning.", io: ["job id", "result + status"] },
   { id: "engine", title: "Engine", role: "Simulation · Python", icon: Activity, x: 620, y: 140, does: "The same Python engine runs locally and in the worker Lambda (container image). It is the same code in both, with no separate cloud results.", uses: "Fog model, Koschmieder visibility, risk index, hazard forecast, HiGHS MILP optimiser." },
   { id: "dynamodb", title: "DynamoDB", role: "Metadata", icon: Database, x: 760, y: 80, aws: true, does: "DynamoDB stores user, simulation, scenario, configuration and job-status information.", uses: "Items: users, simulations (status, summary), scenarios, system configuration, optimisation runs, audit log and the external-data request log.", io: ["status update", "query"] },
@@ -67,14 +67,22 @@ export default function AwsShowcase({ expanded = false }: { expanded?: boolean }
       <div className="relative max-w-6xl mx-auto px-6">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-3xl">
-            <div className="label-caps text-burnt">Built with AWS</div>
-            <h2 className="font-display text-4xl md:text-5xl mt-3 leading-[1.05]">Powered by AWS. Built for winter road intelligence.</h2>
+            <div className="label-caps text-snowlight">AWS integration</div>
+            <h2 className="font-display text-4xl md:text-5xl mt-3 leading-[1.05]">Powered by AWS. Built for safer winter journeys.</h2>
             <p className="text-ivory/75 mt-4 text-lg">VisibilitySim combines geospatial data, scientific simulation and intelligent optimisation with scalable AWS infrastructure to analyse winter road hazards.</p>
           </div>
           <div className="border border-ivory/20 rounded-[4px] p-4 min-w-[15rem]">
             <div className="text-xs text-ivory/55">This server is running in</div>
-            <div className={`font-mono text-xl mt-1 ${mode === "AWS" ? "text-mint" : "text-brass"}`}>{mode === "AWS" ? "AWS CLOUD MODE" : mode === "LOCAL" ? "LOCAL MODE" : "checking…"}</div>
-            <div className="text-[11px] text-ivory/50 mt-1 max-w-[16rem]">{mode === "LOCAL" ? "The AWS services below are defined in the SAM template but are not running for this server." : mode === "AWS" ? "Status verified by this deployment just now." : ""}</div>
+            {(() => {
+              const core = ["lambda", "api_gateway", "dynamodb", "s3"].map((id) => svc(id)?.status);
+              const live = core.filter((x) => x === "IMPLEMENTED").length;
+              const label = !p.data ? "Checking…" : mode === "LOCAL" ? "Local mode" : live === core.length ? "AWS connected" : "Partially configured";
+              return (<>
+                <div className="text-xl font-semibold mt-1 flex items-center gap-2 text-ivory">
+                  <span className={`size-2.5 rounded-full ${label === "AWS connected" ? "bg-[#8fc3a5]" : label === "Local mode" ? "bg-periwinkle" : "bg-snowlight"}`} />{label}</div>
+                <div className="text-[12px] text-ivory/60 mt-1 max-w-[17rem]">{mode === "LOCAL" ? "This server runs locally (SQLite + local files). The AWS services below are defined in the SAM template and are used when deployed." : mode === "AWS" ? `${live} of ${core.length} core AWS services verified by this deployment just now.` : ""}</div>
+              </>);
+            })()}
           </div>
         </div>
 
@@ -87,7 +95,7 @@ export default function AwsShowcase({ expanded = false }: { expanded?: boolean }
                 const d = `M${A.x},${A.y} C${(A.x + B.x) / 2},${A.y} ${(A.x + B.x) / 2},${B.y} ${B.x},${B.y}`;
                 return (
                   <g key={i}>
-                    <path d={d} stroke="#7fe3f0" strokeOpacity="0.28" strokeWidth="2" fill="none" />
+                    <path d={d} stroke="#bfddf7" strokeOpacity="0.28" strokeWidth="2" fill="none" />
                     {!reduced && <circle r="3.5" fill="#c56d43"><animateMotion dur={`${2.4 + i * 0.25}s`} repeatCount="indefinite" path={d} begin={`${i * 0.3}s`} /></circle>}
                   </g>
                 );
@@ -99,11 +107,11 @@ export default function AwsShowcase({ expanded = false }: { expanded?: boolean }
                 return (
                   <g key={n.id} transform={`translate(${n.x - 56},${n.y - 34})`} onClick={() => setSel(n.id)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") setSel(n.id); }}
                     tabIndex={0} role="button" aria-label={`${n.title}: show details`} aria-pressed={active} className="cursor-pointer focus:outline-none">
-                    <rect width="112" height="68" rx="6" fill={active ? "#eef7fb" : "#132a42"} stroke={active ? "#c56d43" : n.aws ? "#39d0c4" : "#0fb8a9"} strokeWidth={active ? 2.5 : 1.2} />
+                    <rect width="112" height="68" rx="6" fill={active ? "#f8fafd" : "#132a42"} stroke={active ? "#c56d43" : n.aws ? "#a7b8e8" : "#397bc4"} strokeWidth={active ? 2.5 : 1.2} />
                     <foreignObject x="8" y="8" width="20" height="20"><Icon className={`size-5 ${active ? "text-forest" : "text-mint"}`} /></foreignObject>
-                    <text x="34" y="22" fontSize="12" fontWeight="600" fill={active ? "#0b1b2e" : "#eef7fb"}>{n.title}</text>
-                    <text x="8" y="44" fontSize="10" fill={active ? "#14283f" : "#a9a89d"}>{n.role}</text>
-                    {s && <text x="8" y="60" fontSize="8.5" fontFamily="monospace" fill={s.status === "IMPLEMENTED" ? "#4f8a69" : "#39d0c4"}>{s.status}</text>}
+                    <text x="34" y="22" fontSize="12" fontWeight="600" fill={active ? "#102747" : "#f8fafd"}>{n.title}</text>
+                    <text x="8" y="44" fontSize="10" fill={active ? "#1a3459" : "#a9a89d"}>{n.role}</text>
+                    {s && <text x="8" y="60" fontSize="8.5" fontFamily="monospace" fill={s.status === "IMPLEMENTED" ? "#4f8a69" : "#a7b8e8"}>{s.status}</text>}
                   </g>
                 );
               })}

@@ -12,8 +12,8 @@ import { ErrorBox } from "../common/ui";
 // ------------------------------------------------------------------ wording + colours
 export const LEVELS: Level[] = ["low", "moderate", "high", "critical"];
 export const LEVEL_META: Record<Level, { label: string; short: string; color: string; text: string; ink: string }> = {
-  low: { label: "Lower risk", short: "Lower", color: "#8fc3a5", ink: "#0b1b2e", text: "Conditions currently indicate relatively lower modelled visibility risk." },
-  moderate: { label: "Moderate risk", short: "Moderate", color: "#d9b85c", ink: "#0b1b2e", text: "Be attentive and monitor changing conditions." },
+  low: { label: "Lower risk", short: "Lower", color: "#8fc3a5", ink: "#102747", text: "Conditions currently indicate relatively lower modelled visibility risk." },
+  moderate: { label: "Moderate risk", short: "Moderate", color: "#d9b85c", ink: "#102747", text: "Be attentive and monitor changing conditions." },
   high: { label: "High risk", short: "High", color: "#c56d43", ink: "#ffffff", text: "Exercise additional caution and check the route before travelling." },
   critical: { label: "Critical risk", short: "Critical", color: "#d84d3e", ink: "#ffffff", text: "The model indicates severe visibility concerns: consider delaying or reconsidering travel and follow official road advisories." },
 };

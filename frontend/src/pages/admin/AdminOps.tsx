@@ -11,7 +11,7 @@ import type { Scenario, ScenarioParams, SystemConfig } from "../../types/api";
 import { fmtDate, fmtNum, RISK_COLORS } from "../../utils/risk";
 import { DARK_TICK } from "./AdminCore";
 
-const TT = { contentStyle: { background: "#0b1b2e", border: "1px solid #39d0c4", fontSize: 12 }, labelStyle: { color: "#eef7fb" } };
+const TT = { contentStyle: { background: "#ffffff", border: "1px solid #a9c8e9", borderRadius: 8, color: "#102747", fontSize: 12 }, labelStyle: { color: "#102747", fontWeight: 600 } };
 
 // ------------------------------------------------------------------ scenarios
 interface Draft { id?: string; name: string; description: string; params: ScenarioParams; duration_h: number; time_step_min: number; published: boolean }
@@ -56,10 +56,10 @@ export function AdminScenarios() {
           <thead><tr><th>Scenario</th><th>Type</th><th>Published</th><th>Updated</th><th /></tr></thead>
           <tbody>{list.data.items.map((s) => (
             <tr key={s.id}>
-              <td>{s.name}<div className="font-mono text-[11px] text-ivory/50">{s.id}</div></td>
-              <td className="font-mono text-xs">{s.is_builtin ? "BUILT-IN" : "SYSTEM"}</td>
-              <td><button onClick={() => publish(s)} className={`font-mono text-xs border rounded-[2px] px-2 py-0.5 ${s.published ? "border-sage text-sage" : "border-stone text-stone"}`} aria-label={s.published ? "Unpublish" : "Publish"}>{s.published ? "PUBLISHED" : "HIDDEN"}</button></td>
-              <td className="font-mono text-xs">{fmtDate(s.updated_at)}</td>
+              <td>{s.name}<div className="tabular-nums text-[11px] text-ivory/50">{s.id}</div></td>
+              <td className="tabular-nums text-xs">{s.is_builtin ? "BUILT-IN" : "SYSTEM"}</td>
+              <td><button onClick={() => publish(s)} className={`tabular-nums text-xs border rounded-[2px] px-2 py-0.5 ${s.published ? "border-sage text-sage" : "border-stone text-stone"}`} aria-label={s.published ? "Unpublish" : "Publish"}>{s.published ? "PUBLISHED" : "HIDDEN"}</button></td>
+              <td className="tabular-nums text-xs">{fmtDate(s.updated_at)}</td>
               <td className="text-right whitespace-nowrap space-x-1">
                 <Button size="sm" variant="secondary" onClick={() => setInspect(s)}><Eye className="size-3.5" /></Button>
                 <Button size="sm" variant="secondary" onClick={() => setDraft({ id: s.id, name: s.name, description: s.description, params: structuredClone(s.params), duration_h: s.duration_h, time_step_min: s.time_step_min, published: s.published })} aria-label={`Edit ${s.name}`}><Pencil className="size-3.5" /></Button>
@@ -86,7 +86,7 @@ export function AdminScenarios() {
         )}
       </Modal>
       <Modal open={!!inspect} onClose={() => setInspect(null)} title={inspect?.name ?? ""} wide>
-        <pre className="text-[11px] font-mono bg-ink/5 p-3 rounded-[3px] overflow-auto max-h-[60vh]">{JSON.stringify(inspect, null, 2)}</pre>
+        <pre className="text-[11px] tabular-nums bg-ink/5 p-3 rounded-[3px] overflow-auto max-h-[60vh]">{JSON.stringify(inspect, null, 2)}</pre>
       </Modal>
       <ConfirmDialog open={!!del} danger busy={busy} title="Delete system scenario?" confirmLabel="Delete" onClose={() => setDel(null)} onConfirm={doDelete}
         body={<>Deletes <b>{del?.name}</b> for every user. Existing simulations keep their stored configuration.</>} />
@@ -125,16 +125,16 @@ export function AdminOptimization() {
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={[...d.data.recent].reverse().map((r) => ({ id: `${r.method}·${r.simulation_id.slice(4, 9)}`, baseline: +r.baseline_exposure.toFixed(1), optimised: +r.exposure.toFixed(1) }))}>
-                  <CartesianGrid vertical={false} stroke="#eef7fb" strokeOpacity={0.08} /><XAxis dataKey="id" tick={{ ...DARK_TICK, fontSize: 9 }} /><YAxis tick={DARK_TICK} /><Tooltip {...TT} /><Legend />
-                  <Bar dataKey="baseline" fill="#a9a89d" isAnimationActive={false} /><Bar dataKey="optimised" fill="#39d0c4" isAnimationActive={false} />
+                  <CartesianGrid vertical={false} stroke="#397bc4" strokeOpacity={0.12} /><XAxis dataKey="id" tick={{ ...DARK_TICK, fontSize: 9 }} /><YAxis tick={DARK_TICK} /><Tooltip {...TT} /><Legend />
+                  <Bar dataKey="baseline" fill="#a9c8e9" isAnimationActive={false} /><Bar dataKey="optimised" fill="#397bc4" isAnimationActive={false} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </section>
           <table className="data"><thead><tr><th>Time</th><th>Simulation</th><th>Method</th><th>Status</th><th>Budget</th><th>Used</th><th>Improvement</th><th>Runtime</th></tr></thead>
             <tbody>{d.data.recent.map((r) => (
-              <tr key={r.id}><td className="font-mono text-xs">{fmtDate(r.created_at)}</td><td className="font-mono text-xs">{r.simulation_id}</td><td className="font-mono uppercase text-xs">{r.method}</td><td><StatusPill status={r.status} /></td>
-                <td className="font-mono">{r.budget}</td><td className="font-mono">{fmtNum(r.resource_cost, 0)}</td><td className="font-mono">{fmtNum(r.improvement_pct, 2)}%</td><td className="font-mono">{(r.computation_time_s * 1000).toFixed(1)} ms</td></tr>
+              <tr key={r.id}><td className="tabular-nums text-xs">{fmtDate(r.created_at)}</td><td className="tabular-nums text-xs">{r.simulation_id}</td><td className="tabular-nums uppercase text-xs">{r.method}</td><td><StatusPill status={r.status} /></td>
+                <td className="tabular-nums">{r.budget}</td><td className="tabular-nums">{fmtNum(r.resource_cost, 0)}</td><td className="tabular-nums">{fmtNum(r.improvement_pct, 2)}%</td><td className="tabular-nums">{(r.computation_time_s * 1000).toFixed(1)} ms</td></tr>
             ))}</tbody></table>
         </div>
       ))}
@@ -145,7 +145,7 @@ export function AdminOptimization() {
 // ------------------------------------------------------------------ analytics
 export function AdminAnalytics() {
   const d = useAsync(() => api.admin.analytics(), []);
-  const PIE = ["#752e32", "#39d0c4", "#0fb8a9", "#c56d43", "#a9a89d", "#7fe3f0"];
+  const PIE = ["#752e32", "#a7b8e8", "#397bc4", "#c56d43", "#a9a89d", "#bfddf7"];
   return (
     <div className="max-w-7xl">
       <PageHeader kicker="System analytics" title="Usage and outcomes" sub="Computed from stored simulation and optimisation records." />
@@ -156,20 +156,20 @@ export function AdminAnalytics() {
           <section>
             <h2 className="font-display text-lg mb-2">Simulation volume over time</h2>
             <div className="h-60"><ResponsiveContainer width="100%" height="100%">
-              <BarChart data={d.data.volume_by_day}><CartesianGrid vertical={false} stroke="#eef7fb" strokeOpacity={0.08} /><XAxis dataKey="date" tick={DARK_TICK} /><YAxis allowDecimals={false} tick={DARK_TICK} /><Tooltip {...TT} /><Legend />
-                {["COMPLETED", "FAILED", "CANCELLED", "RUNNING", "QUEUED"].map((k, i) => <Bar key={k} dataKey={k} stackId="v" fill={["#8fc3a5", "#d84d3e", "#a9a89d", "#39d0c4", "#c9d2cc"][i]} isAnimationActive={false} maxBarSize={40} />)}</BarChart>
+              <BarChart data={d.data.volume_by_day}><CartesianGrid vertical={false} stroke="#397bc4" strokeOpacity={0.12} /><XAxis dataKey="date" tick={DARK_TICK} /><YAxis allowDecimals={false} tick={DARK_TICK} /><Tooltip {...TT} /><Legend />
+                {["COMPLETED", "FAILED", "CANCELLED", "RUNNING", "QUEUED"].map((k, i) => <Bar key={k} dataKey={k} stackId="v" fill={["#8fc3a5", "#d84d3e", "#a9a89d", "#a7b8e8", "#c9d2cc"][i]} isAnimationActive={false} maxBarSize={40} />)}</BarChart>
             </ResponsiveContainer></div>
           </section>
           <section>
             <h2 className="font-display text-lg mb-2">Completion rate</h2>
-            <div className="font-mono text-6xl text-sage mt-6">{d.data.completion_rate_pct === null ? "—" : `${d.data.completion_rate_pct.toFixed(1)}%`}</div>
+            <div className="tabular-nums text-6xl text-sage mt-6">{d.data.completion_rate_pct === null ? "—" : `${d.data.completion_rate_pct.toFixed(1)}%`}</div>
             <p className="text-sm text-ivory/55 mt-2">of finished jobs completed successfully (failed jobs count against it).</p>
           </section>
           <section>
             <h2 className="font-display text-lg mb-2">Scenario popularity</h2>
             <div className="h-60"><ResponsiveContainer width="100%" height="100%">
-              <BarChart data={d.data.scenario_popularity} layout="vertical" margin={{ left: 40 }}><CartesianGrid horizontal={false} stroke="#eef7fb" strokeOpacity={0.08} /><XAxis type="number" allowDecimals={false} tick={DARK_TICK} /><YAxis type="category" dataKey="scenario" tick={DARK_TICK} width={130} /><Tooltip {...TT} />
-                <Bar dataKey="count" fill="#0fb8a9" isAnimationActive={false} maxBarSize={36} /></BarChart>
+              <BarChart data={d.data.scenario_popularity} layout="vertical" margin={{ left: 40 }}><CartesianGrid horizontal={false} stroke="#397bc4" strokeOpacity={0.12} /><XAxis type="number" allowDecimals={false} tick={DARK_TICK} /><YAxis type="category" dataKey="scenario" tick={DARK_TICK} width={130} /><Tooltip {...TT} />
+                <Bar dataKey="count" fill="#397bc4" isAnimationActive={false} maxBarSize={36} /></BarChart>
             </ResponsiveContainer></div>
           </section>
           <section>
@@ -184,7 +184,7 @@ export function AdminAnalytics() {
           <section>
             <h2 className="font-display text-lg mb-2">Peak risk category distribution (segments)</h2>
             <div className="h-60"><ResponsiveContainer width="100%" height="100%">
-              <BarChart data={d.data.peak_risk_category_distribution}><CartesianGrid vertical={false} stroke="#eef7fb" strokeOpacity={0.08} /><XAxis dataKey="category" tick={DARK_TICK} /><YAxis allowDecimals={false} tick={DARK_TICK} /><Tooltip {...TT} />
+              <BarChart data={d.data.peak_risk_category_distribution}><CartesianGrid vertical={false} stroke="#397bc4" strokeOpacity={0.12} /><XAxis dataKey="category" tick={DARK_TICK} /><YAxis allowDecimals={false} tick={DARK_TICK} /><Tooltip {...TT} />
                 <Bar dataKey="segments" isAnimationActive={false} maxBarSize={48}>{d.data.peak_risk_category_distribution.map((c) => <Cell key={c.category} fill={RISK_COLORS[c.category as keyof typeof RISK_COLORS]} />)}</Bar></BarChart>
             </ResponsiveContainer></div>
           </section>
@@ -192,7 +192,7 @@ export function AdminAnalytics() {
             <h2 className="font-display text-lg mb-2">Simulation failures</h2>
             {d.data.failures.length ? (
               <table className="data"><thead><tr><th>Time</th><th>Simulation</th><th>Error</th></tr></thead>
-                <tbody>{d.data.failures.map((f) => <tr key={f.id}><td className="font-mono text-xs">{fmtDate(f.created_at)}</td><td className="font-mono text-xs">{f.id}<div className="opacity-60">{f.scenario_name}</div></td><td className="text-xs text-vermilion">{f.error}</td></tr>)}</tbody></table>
+                <tbody>{d.data.failures.map((f) => <tr key={f.id}><td className="tabular-nums text-xs">{fmtDate(f.created_at)}</td><td className="tabular-nums text-xs">{f.id}<div className="opacity-60">{f.scenario_name}</div></td><td className="text-xs text-vermilion">{f.error}</td></tr>)}</tbody></table>
             ) : <p className="text-sm text-ivory/50">No failed simulations recorded.</p>}
           </section>
         </div>
@@ -212,14 +212,14 @@ export function AdminHealth() {
       {d.error !== null && <ErrorBox error={d.error} retry={d.reload} />}
       {d.data && (
         <>
-          <div className="flex flex-wrap gap-8 mb-6 font-mono text-sm">
+          <div className="flex flex-wrap gap-8 mb-6 tabular-nums text-sm">
             <div><div className="label-caps text-ivory/50">Execution mode</div><div className={`text-2xl ${d.data.mode === "AWS" ? "text-burnt" : "text-sage"}`}>{d.data.mode} MODE</div></div>
             <div><div className="label-caps text-ivory/50">Overall</div><div className="text-2xl">{d.data.overall.toUpperCase()}</div></div>
             <div><div className="label-caps text-ivory/50">Job dispatcher</div><div className="text-2xl">{d.data.job_dispatcher}</div></div>
           </div>
           <table className="data"><thead><tr><th>Service</th><th>Scope</th><th>Status</th><th>Latency</th><th>Detail</th></tr></thead>
             <tbody>{d.data.checks.map((c) => (
-              <tr key={c.service}><td className="font-mono">{c.service}</td><td className="font-mono text-xs uppercase opacity-70">{c.kind}</td><td><StatusPill status={c.status} /></td><td className="font-mono text-xs">{c.latency_ms === null ? "—" : `${c.latency_ms} ms`}</td><td className="text-xs opacity-80">{c.detail}</td></tr>
+              <tr key={c.service}><td className="tabular-nums">{c.service}</td><td className="tabular-nums text-xs uppercase opacity-70">{c.kind}</td><td><StatusPill status={c.status} /></td><td className="tabular-nums text-xs">{c.latency_ms === null ? "—" : `${c.latency_ms} ms`}</td><td className="text-xs opacity-80">{c.detail}</td></tr>
             ))}</tbody></table>
         </>
       )}
@@ -274,7 +274,7 @@ export function AdminConfig() {
             <Field label="Supported simulation modes (optimisers)">
               <div className="flex flex-wrap gap-3 h-10 items-center">
                 {OPTS.map((o) => (
-                  <label key={o} className="flex items-center gap-1.5 text-sm font-mono">
+                  <label key={o} className="flex items-center gap-1.5 text-sm tabular-nums">
                     <input type="checkbox" checked={vals.supported_optimizers.includes(o)}
                       onChange={(e) => setVals({ ...vals, supported_optimizers: e.target.checked ? [...vals.supported_optimizers, o] : vals.supported_optimizers.filter((x) => x !== o) })} />{o}
                   </label>
@@ -316,9 +316,9 @@ export function AdminAudit() {
         <>
           <table className="data"><thead><tr><th>Timestamp</th><th>Actor</th><th>Action</th><th>Target</th><th>Result</th><th>Details</th></tr></thead>
             <tbody>{d.data.items.map((a) => (
-              <tr key={a.id}><td className="font-mono text-xs whitespace-nowrap">{fmtDate(a.ts)}</td><td className="font-mono text-xs">{a.actor ?? "—"}</td><td className="font-mono text-xs text-brass">{a.action}</td>
-                <td className="font-mono text-[11px] opacity-70">{a.target ?? "—"}</td><td><StatusPill status={a.result} /></td>
-                <td className="font-mono text-[11px] opacity-70 max-w-sm break-all">{Object.keys(a.details ?? {}).length ? JSON.stringify(a.details) : ""}</td></tr>
+              <tr key={a.id}><td className="tabular-nums text-xs whitespace-nowrap">{fmtDate(a.ts)}</td><td className="tabular-nums text-xs">{a.actor ?? "—"}</td><td className="tabular-nums text-xs text-brass">{a.action}</td>
+                <td className="tabular-nums text-[11px] opacity-70">{a.target ?? "—"}</td><td><StatusPill status={a.result} /></td>
+                <td className="tabular-nums text-[11px] opacity-70 max-w-sm break-all">{Object.keys(a.details ?? {}).length ? JSON.stringify(a.details) : ""}</td></tr>
             ))}</tbody></table>
           <Pager page={d.data.page} pageSize={d.data.page_size} total={d.data.total} onPage={setPage} />
         </>

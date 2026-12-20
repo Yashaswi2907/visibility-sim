@@ -8,8 +8,8 @@ import { loadGoogleMaps, markMapsVerified, useMapsStatus } from "../../services/
 import type { Level, RouteOption, RouteSegment } from "../../types/api";
 
 export const LEVEL_COLOR: Record<Level, string> = { low: "#2fbf71", moderate: "#f2b134", high: "#f07a2a", critical: "#e23d3d" };
-const ALT_COLOR = "#6d8aa8";
-const REC_COLOR = "#12c8b8";
+const ALT_COLOR = "#7f9cc4";
+const REC_COLOR = "#397bc4";
 
 export type ColourMode = "risk" | "visibility";
 function visColour(v: number) {
@@ -163,12 +163,12 @@ export default function RouteMap({ routes, selected, recommended, onSelectRoute,
       for (const s of r.segments) {
         const c = colour === "visibility" ? visColour(s.visibility_m) : LEVEL_COLOR[s.level];
         const hl = s.id === selectedSegment;
-        if (hl) add(s.coords, { color: "#0b1b2e", weight: 14, opacity: 0.9, z: 7 });
+        if (hl) add(s.coords, { color: "#102747", weight: 14, opacity: 0.9, z: 7 });
         add(s.coords, { color: c, weight: hl ? 9 : 7, opacity: 1, z: 8 }, () => cb.current.onSelectSegment?.(s));
       }
     }
-    if (origin) marker(origin, "A", "#0fb8a9");
-    if (destination) marker(destination, "B", "#ff7a2f");
+    if (origin) marker(origin, "A", "#397bc4");
+    if (destination) marker(destination, "B", "#397bc4");
     // fit to all routes once per data set
     const key = routes.map((r) => `${r.index}:${r.coords.length}`).join("|") + (origin ? `${origin.lat}` : "") + (destination ? `${destination.lat}` : "");
     if (key && key !== fittedKey.current) {
@@ -195,7 +195,7 @@ export default function RouteMap({ routes, selected, recommended, onSelectRoute,
   const fullscreen = () => { div.current?.parentElement?.requestFullscreen?.().catch(() => undefined); };
 
   return (
-    <div className={`bg-[#dbe9ef] ${className || "relative"}`} data-testid="route-map" data-engine={engine}>
+    <div className={`bg-[#dcebf7] ${className || "relative"}`} data-testid="route-map" data-engine={engine}>
       <div ref={div} className="absolute inset-0" />
       {engine === "loading" && <div className="absolute inset-0 grid place-items-center text-sm text-forest/60 pointer-events-none">Loading map…</div>}
       <div className="absolute top-3 right-3 flex flex-col gap-2 z-[500]">

@@ -116,3 +116,24 @@ describe("place input", () => {
     expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ name: "Shimla", lat: 31.1, lon: 77.17 }));
   });
 });
+
+describe("saved places", () => {
+  it("lists, adds and offers saved places as one-tap route choices", async () => {
+    const { default: Places } = await import("../pages/user/Places");
+    vi.spyOn(api.places, "list").mockResolvedValue({ items: [{ id: "plc_1", label: "Home", name: "Connaught Place, New Delhi", lat: 28.63, lon: 77.21, created_at: "", updated_at: "" }] });
+    render(<MemoryRouter><Places /></MemoryRouter>);
+    expect(await screen.findByText("Home")).toBeInTheDocument();
+    expect(screen.getByText("Connaught Place, New Delhi")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Start here/ })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /Add a place/ }));
+    expect(screen.getByPlaceholderText("e.g. Home")).toBeInTheDocument();
+  });
+
+  it("route form shows saved places as chips that fill the start", async () => {
+    const { default: RouteForm } = await import("../components/route/RouteForm");
+    vi.spyOn(api.places, "list").mockResolvedValue({ items: [{ id: "plc_1", label: "Work", name: "Cyber City, Gurugram", lat: 28.49, lon: 77.09, created_at: "", updated_at: "" }] });
+    render(<MemoryRouter><RouteForm onStarted={() => {}} /></MemoryRouter>);
+    await userEvent.click(await screen.findByRole("button", { name: "Work" }));
+    expect((screen.getByPlaceholderText("Where are you starting from?") as HTMLInputElement).value).toBe("Cyber City, Gurugram");
+  });
+});

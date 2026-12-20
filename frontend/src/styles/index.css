@@ -7,28 +7,34 @@
   --font-display: "Bricolage Grotesque Variable", "Public Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
-  /* winter-travel identity: midnight navy, glacier cyan, electric turquoise, sunrise orange, snow white */
-  --color-forest: #0b1b2e;      /* midnight navy (was evergreen) */
-  --color-graphite: #14283f;
-  --color-graphite-2: #1c3452;
-  --color-ivory: #eef7fb;       /* snow white on dark */
-  --color-paper: #f5fafc;       /* page background */
-  --color-stone: #93a4b4;
-  --color-ink: #0f1d2c;         /* deep charcoal-navy text */
+  /* Approved winter identity (VisibilitySim × winter atmosphere)
+     Winter Sky #BFDDF7 · Ice Mist #EDF6FA · Snow White #F8FAFD · Frost Blue #A9C8E9
+     Cobalt #397BC4 · Midnight Navy #102747 · Periwinkle #A7B8E8 · Snowlight #F1D78E · Warm Coral #E5A18E */
+  --color-forest: #102747;      /* midnight navy: dark sections */
+  --color-graphite: #1a3459;
+  --color-graphite-2: #24426d;
+  --color-ivory: #f8fafd;       /* snow white */
+  --color-paper: #edf6fa;       /* ice mist: page background */
+  --color-stone: #7f93ad;
+  --color-ink: #102747;         /* navy text */
+  --color-sky: #bfddf7;         /* winter sky */
+  --color-frost: #a9c8e9;       /* frost blue */
+  --color-cobalt: #397bc4;
+  --color-cobalt-dark: #2c64a3;
+  --color-periwinkle: #a7b8e8;
+  --color-snowlight: #f1d78e;
 
-  /* environmental */
-  --color-mint: #7fe3f0;        /* glacier cyan */
-  --color-glacier: #c7eef4;
-  --color-sage: #0fb8a9;        /* electric turquoise */
-  --color-turquoise: #12c8b8;
-  --color-coral: #ff6b6b;
-  --color-sunrise: #ff8a3d;
-
-  /* hazard / accent */
-  --color-burnt: #ff7a2f;       /* sunrise orange: primary action */
-  --color-vermilion: #d84d3e;
+  /* legacy token names, remapped to the winter palette */
+  --color-mint: #bfddf7;        /* light accent on navy */
+  --color-glacier: #dcebf7;
+  --color-sage: #397bc4;
+  --color-turquoise: #397bc4;
+  --color-coral: #e5a18e;
+  --color-sunrise: #f1d78e;
+  --color-burnt: #397bc4;       /* primary action: cobalt */
+  --color-vermilion: #c8463a;
   --color-oxblood: #752e32;
-  --color-brass: #39d0c4;       /* admin accent: turquoise */
+  --color-brass: #397bc4;       /* admin accent: cobalt */
   --color-amber: #d9b85c;
 
   /* risk scale (semantic) */
@@ -41,6 +47,8 @@
 html, body, #root { height: 100%; }
 body {
   @apply bg-paper text-ink font-sans antialiased;
+  background-image: linear-gradient(180deg, #dceafa 0, #edf6fa 420px);
+  background-repeat: no-repeat;
   font-feature-settings: "ss01", "cv11";
 }
 
@@ -77,11 +85,11 @@ h1.font-display, .font-display.display-xl { font-variation-settings: "opsz" 96, 
 }
 
 /* focus ring that works on light and dark */
-:focus-visible { outline: 2px solid #12c8b8; outline-offset: 2px; }
+:focus-visible { outline: 2px solid #397bc4; outline-offset: 2px; }
 /* the bare input inside a composite .field shows focus on the wrapper instead */
 .field input:focus-visible { outline: none; }
 
-input[type="range"], input[type="checkbox"], input[type="radio"] { accent-color: #0f9f94; }
+input[type="range"], input[type="checkbox"], input[type="radio"] { accent-color: #397bc4; }
 
 /* ---------------------------------------------------------------------------------
    Form fields. Two explicit variants so text never inherits an unsuitable colour.
@@ -91,61 +99,99 @@ input[type="range"], input[type="checkbox"], input[type="radio"] { accent-color:
    --------------------------------------------------------------------------------- */
 .field {
   background-color: #ffffff;
-  color: #172b3a;
-  caret-color: #172b3a;
-  border: 1px solid #b9c7d2;
+  color: #102747;
+  caret-color: #102747;
+  border: 1px solid #93aecf;
   border-radius: 8px;
 }
-.field::placeholder { color: #718096; opacity: 1; }
-.field:hover { border-color: #8fa3b3; }
-.field:focus, .field:focus-within { border-color: #0f9f94; box-shadow: 0 0 0 3px rgb(18 200 184 / 0.22); outline: none; }
-.field:disabled { background-color: #eef2f5; color: #5b6b7a; border-color: #d4dde4; cursor: not-allowed; }
+.field::placeholder { color: #6b7f9c; opacity: 1; }
+.field:hover { border-color: #6f8fbd; }
+.field:focus, .field:focus-within { border-color: #397bc4; box-shadow: 0 0 0 3px rgb(18 200 184 / 0.22); outline: none; }
+.field:disabled { background-color: #eef2f5; color: #4b5f7d; border-color: #c9dbef; cursor: not-allowed; }
 .field[aria-invalid="true"] { border-color: #d84d3e; }
-.field::selection, .field *::selection { background: #bfeff0; color: #0f1d2c; }
-.field option { color: #172b3a; background: #ffffff; }
+.field::selection, .field *::selection { background: #cfe2f7; color: #102747; }
+.field option { color: #102747; background: #ffffff; }
 
 .field-dark, [data-theme="dark"] .field-auto {
-  background-color: #12263b;
-  color: #eef7fb;
-  caret-color: #7fe3f0;
-  border: 1px solid #36506b;
+  background-color: #173257;
+  color: #f8fafd;
+  caret-color: #bfddf7;
+  border: 1px solid #3c5a85;
   border-radius: 6px;
 }
-.field-dark::placeholder, [data-theme="dark"] .field-auto::placeholder { color: #8ea3b6; opacity: 1; }
-.field-dark:focus, [data-theme="dark"] .field-auto:focus { border-color: #39d0c4; box-shadow: 0 0 0 3px rgb(57 208 196 / 0.25); outline: none; }
-.field-dark:disabled, [data-theme="dark"] .field-auto:disabled { color: #8ea3b6; background-color: #0e1f31; cursor: not-allowed; }
-.field-dark option, [data-theme="dark"] .field-auto option { color: #eef7fb; background: #12263b; }
+.field-dark::placeholder, [data-theme="dark"] .field-auto::placeholder { color: #9fb3cc; opacity: 1; }
+.field-dark:focus, [data-theme="dark"] .field-auto:focus { border-color: #a7b8e8; box-shadow: 0 0 0 3px rgb(57 208 196 / 0.25); outline: none; }
+.field-dark:disabled, [data-theme="dark"] .field-auto:disabled { color: #9fb3cc; background-color: #0e1f31; cursor: not-allowed; }
+.field-dark option, [data-theme="dark"] .field-auto option { color: #f8fafd; background: #173257; }
 
 /* light by default */
-.field-auto { background-color: #ffffff; color: #172b3a; caret-color: #172b3a; border: 1px solid #b9c7d2; border-radius: 8px; }
-.field-auto::placeholder { color: #718096; opacity: 1; }
-.field-auto:focus { border-color: #0f9f94; box-shadow: 0 0 0 3px rgb(18 200 184 / 0.22); outline: none; }
-.field-auto:disabled { background-color: #eef2f5; color: #5b6b7a; cursor: not-allowed; }
-.field-auto option { color: #172b3a; background: #ffffff; }
+.field-auto { background-color: #ffffff; color: #102747; caret-color: #102747; border: 1px solid #93aecf; border-radius: 8px; }
+.field-auto::placeholder { color: #6b7f9c; opacity: 1; }
+.field-auto:focus { border-color: #397bc4; box-shadow: 0 0 0 3px rgb(18 200 184 / 0.22); outline: none; }
+.field-auto:disabled { background-color: #eef2f5; color: #4b5f7d; cursor: not-allowed; }
+.field-auto option { color: #102747; background: #ffffff; }
 
 /* a light surface (e.g. a modal) inside a dark area goes back to the light variant */
-[data-theme="dark"] [data-theme="light"] .field-auto { background-color: #ffffff; color: #172b3a; caret-color: #172b3a; border-color: #b9c7d2; border-radius: 8px; }
-[data-theme="dark"] [data-theme="light"] .field-auto::placeholder { color: #718096; }
-[data-theme="dark"] [data-theme="light"] .field-auto option { color: #172b3a; background: #ffffff; }
+[data-theme="dark"] [data-theme="light"] .field-auto { background-color: #ffffff; color: #102747; caret-color: #102747; border-color: #93aecf; border-radius: 8px; }
+[data-theme="dark"] [data-theme="light"] .field-auto::placeholder { color: #6b7f9c; }
+[data-theme="dark"] [data-theme="light"] .field-auto option { color: #102747; background: #ffffff; }
 
 /* Browser autofill paints its own background; keep our colours readable in both variants */
 .field:-webkit-autofill, .field-auto:-webkit-autofill, .field input:-webkit-autofill {
-  -webkit-text-fill-color: #172b3a; caret-color: #172b3a;
+  -webkit-text-fill-color: #102747; caret-color: #102747;
   -webkit-box-shadow: 0 0 0 1000px #ffffff inset; transition: background-color 9999s ease 0s;
 }
 .field-dark:-webkit-autofill, [data-theme="dark"] .field-auto:-webkit-autofill {
-  -webkit-text-fill-color: #eef7fb; caret-color: #7fe3f0;
-  -webkit-box-shadow: 0 0 0 1000px #12263b inset; transition: background-color 9999s ease 0s;
+  -webkit-text-fill-color: #f8fafd; caret-color: #bfddf7;
+  -webkit-box-shadow: 0 0 0 1000px #173257 inset; transition: background-color 9999s ease 0s;
 }
 /* iOS zooms into inputs under 16px */
 @media (max-width: 640px) { .field, .field-auto, .field-dark { font-size: 16px; } }
 
 /* energetic gradients used sparingly (hero, primary actions) */
 /* primary action: solid sunrise orange, dark enough for white text (4.4:1) */
-.bg-dawn { background-color: #d94f0b; }
-.bg-dawn:hover { background-color: #c24509; }
-.bg-night { background: radial-gradient(120% 90% at 80% 0%, #1c4a6e 0%, #0b1b2e 55%, #071423 100%); }
-.text-glow { text-shadow: 0 0 24px rgb(127 227 240 / 0.35); }
+.bg-dawn { background-color: #397bc4; box-shadow: 0 8px 22px -10px rgb(57 123 196 / 0.7); transition: background-color .15s, transform .15s, box-shadow .15s; }
+.bg-dawn:hover { background-color: #2f69aa; transform: translateY(-1px); box-shadow: 0 12px 26px -10px rgb(57 123 196 / 0.8); }
+.bg-dawn:active { transform: translateY(1px); box-shadow: 0 4px 12px -8px rgb(57 123 196 / 0.8); }
+.bg-night { background: radial-gradient(120% 90% at 80% 0%, #24518a 0%, #102747 55%, #0b1c36 100%); }
+.text-glow { text-shadow: 0 0 24px rgb(191 221 247 / 0.35); }
+
+/* ---- winter atmosphere ------------------------------------------------------------ */
+/* page: pale winter sky fading to ice mist (subtle, not a loud gradient) */
+.bg-winter { background: linear-gradient(180deg, #d7e9f9 0%, #edf6fa 340px, #f3f8fc 100%); }
+/* topographic contour lines: VisibilitySim's signature texture */
+.topo {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520' viewBox='0 0 520 520'%3E%3Cg fill='none' stroke='%23397bc4' stroke-opacity='0.09' stroke-width='1.2'%3E%3Cpath d='M-20 120c80-40 150 30 230 0s130-80 220-40 120 30 120 30'/%3E%3Cpath d='M-20 170c90-50 160 40 240 5s140-90 230-45 100 35 100 35'/%3E%3Cpath d='M-20 230c70-30 170 50 250 15s150-95 230-50 90 40 90 40'/%3E%3Cpath d='M-20 300c100-40 160 45 250 10s140-80 220-40 100 30 100 30'/%3E%3Cpath d='M-20 370c80-50 170 40 250 0s150-70 230-30 90 25 90 25'/%3E%3Cpath d='M-20 440c90-40 150 30 240 0s150-80 230-40 100 30 100 30'/%3E%3Ccircle cx='390' cy='150' r='38'/%3E%3Ccircle cx='390' cy='150' r='70'/%3E%3Ccircle cx='120' cy='380' r='26'/%3E%3Ccircle cx='120' cy='380' r='52'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 520px 520px;
+}
+.topo-dark { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520' viewBox='0 0 520 520'%3E%3Cg fill='none' stroke='%23bfddf7' stroke-opacity='0.08' stroke-width='1.2'%3E%3Cpath d='M-20 120c80-40 150 30 230 0s130-80 220-40 120 30 120 30'/%3E%3Cpath d='M-20 230c70-30 170 50 250 15s150-95 230-50 90 40 90 40'/%3E%3Cpath d='M-20 370c80-50 170 40 250 0s150-70 230-30 90 25 90 25'/%3E%3Ccircle cx='390' cy='150' r='38'/%3E%3Ccircle cx='390' cy='150' r='70'/%3E%3C/g%3E%3C/svg%3E"); background-size: 520px 520px; }
+/* frosted surface for navigation and overlays */
+.frost {
+  background: rgb(248 250 253 / 0.78);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  border: 1px solid rgb(169 200 233 / 0.7);
+}
+/* visibility rings (radar) used as a decorative motif */
+@keyframes vring { 0% { transform: scale(.4); opacity: .55 } 100% { transform: scale(1.6); opacity: 0 } }
+.vring { position: absolute; border-radius: 9999px; border: 1.5px solid rgb(57 123 196 / .45); animation: vring 4.5s ease-out infinite; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .vring { animation: none; opacity: .25 } }
+/* primary/secondary buttons: lift on hover, press on click */
+.btn-lift { transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease; }
+.btn-lift:hover { transform: translateY(-1px); box-shadow: 0 10px 24px -12px rgb(16 39 71 / .45); }
+.btn-lift:active { transform: translateY(1px); box-shadow: none; }
+
+/* Light admin console: the admin pages were written for a dark surface (text-ivory, border-ivory/…).
+   Inside .admin-light the same token names resolve to the winter light theme. */
+.admin-light {
+  --color-ivory: #102747;      /* text on the console */
+  --color-forest: #f8fafd;     /* panels */
+  --color-graphite: #edf6fa;
+  --color-graphite-2: #e3eefa;
+  --color-mint: #2c64a3;       /* accent text */
+  --color-brass: #397bc4;
+  color: #102747;
+}
 
 table.data { @apply w-full text-sm border-collapse; }
 table.data th { @apply label-caps text-left font-medium py-2 px-3 border-b border-current/15; }
@@ -154,3 +200,43 @@ table.data td { @apply py-2 px-3 border-b border-current/10 align-top; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
 }
+
+/* ---- 3D tilt cards ---------------------------------------------------------------- */
+.tilt-card {
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(var(--lift));
+  transform-style: preserve-3d;
+  transition: transform .18s ease-out, box-shadow .25s ease, border-color .25s ease;
+  will-change: transform;
+}
+.tilt-card:hover, .tilt-card:focus-within { box-shadow: 0 28px 50px -28px rgb(16 39 71 / 0.55); }
+.tilt-inner { transform: translateZ(28px); }
+.tilt-glare {
+  position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .25s ease;
+  background: radial-gradient(420px circle at var(--gx) var(--gy), var(--glare), transparent 45%);
+}
+.tilt-card:hover .tilt-glare { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .tilt-card, .tilt-inner { transform: none !important; transition: none; }
+}
+
+/* home page background: the snowy layered map, softened toward winter sky so text stays readable */
+.bg-snowmap {
+  background-image:
+    linear-gradient(90deg, rgb(237 246 250 / 0.94) 0%, rgb(237 246 250 / 0.78) 38%, rgb(237 246 250 / 0.15) 70%, rgb(237 246 250 / 0) 100%),
+    linear-gradient(180deg, rgb(191 221 247 / 0.35) 0%, rgb(191 221 247 / 0) 40%, rgb(237 246 250 / 0.9) 92%, #edf6fa 100%),
+    url("/images/snow-map.jpg");
+  background-size: cover, cover, cover;
+  background-position: center, center, center 30%;
+}
+@media (max-width: 1023px) {
+  .bg-snowmap {
+    background-image:
+      linear-gradient(180deg, rgb(237 246 250 / 0.88) 0%, rgb(237 246 250 / 0.82) 55%, #edf6fa 100%),
+      url("/images/snow-map.jpg");
+    background-size: cover, cover;
+  }
+}
+/* horizontal carousel on small screens */
+.snap-row { scroll-snap-type: x mandatory; scrollbar-width: none; }
+.snap-row::-webkit-scrollbar { display: none; }
+.snap-row > * { scroll-snap-align: start; }

@@ -85,8 +85,8 @@ export default function SegmentPanel({ result, opt, onClose }: { result: Simulat
               <YAxis tick={{ fontSize: 10 }} scale="log" domain={[30, 20000]} allowDataOverflow ticks={[50, 200, 1000, 5000, 20000]} />
               <Tooltip formatter={(v) => fmtVis(Number(v))} labelFormatter={(l) => `T+${l} h`} />
               <ReferenceLine x={+tNow.toFixed(2)} stroke="#c56d43" />
-              <ReferenceLine y={result.thresholds.v_safe_m} stroke="#0fb8a9" strokeDasharray="3 3" />
-              <Line dataKey="visibility" stroke="#0fb8a9" dot={false} strokeWidth={1.8} isAnimationActive={false} />
+              <ReferenceLine y={result.thresholds.v_safe_m} stroke="#397bc4" strokeDasharray="3 3" />
+              <Line dataKey="visibility" stroke="#397bc4" dot={false} strokeWidth={1.8} isAnimationActive={false} />
             </LineChart>
           </ResponsiveContainer>
         </div>
@@ -103,7 +103,7 @@ export default function SegmentPanel({ result, opt, onClose }: { result: Simulat
               <ReferenceLine x={+tNow.toFixed(2)} stroke="#c56d43" />
               <ReferenceLine y={result.thresholds.high} stroke="#c56d43" strokeDasharray="3 3" />
               <Line dataKey="risk" name="modelled risk" stroke="#752e32" dot={false} strokeWidth={1.8} isAnimationActive={false} />
-              {opt?.residual_risk && <Line dataKey="residual" name="after interventions" stroke="#39d0c4" dot={false} strokeDasharray="4 2" isAnimationActive={false} />}
+              {opt?.residual_risk && <Line dataKey="residual" name="after interventions" stroke="#a7b8e8" dot={false} strokeDasharray="4 2" isAnimationActive={false} />}
             </LineChart>
           </ResponsiveContainer>
         </div>

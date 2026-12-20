@@ -71,3 +71,13 @@ the UI says so.
 | Google Routes API (optional) | Route alternatives | **Billed by Google.** Used only if `VISIM_GOOGLE_ROUTES_KEY` is set on the server. | Off by default |
 | Photon (`photon.komoot.io`, `VISIM_PHOTON_URL`) | Suggestions while typing | OSM data, fair use | Falls back to Open-Meteo geocoding; cached for 7 days |
 | Leaflet + OpenStreetMap tiles | Map when no Google Maps key is configured | © OpenStreetMap contributors, tile usage policy | The map is labelled "OpenStreetMap map" |
+
+## 3D terrain map
+
+| Source | Used for | Licence / policy |
+|---|---|---|
+| Terrain Tiles on AWS Open Data (`s3.amazonaws.com/elevation-tiles-prod`, terrarium encoding) | Real elevation for the tilted 3D route map and hillshade | Open data (multiple sources, see the AWS Open Data registry entry); free, no key |
+| OpenStreetMap standard tiles (`tile.openstreetmap.org`) | Streets on the 3D map and the 2D fallback map | © OpenStreetMap contributors (ODbL); OSMF tile usage policy (light use, attribution shown) |
+
+Google's photorealistic 3D (Map Tiles API) is not used because it needs a billed key. The 3D map is
+MapLibre GL rendering the sources above.

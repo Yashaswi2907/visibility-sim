@@ -54,7 +54,7 @@ export function SignInMethods({ user, onChange }: { user: User; onChange: (u: Us
       <ul className="space-y-2">
         {(["password", "google"] as const).map((m) => (
           <li key={m} className="flex items-center gap-3 text-[15px]">
-            {methods.includes(m) ? <CheckCircle2 className="size-5 text-[#0f9f94]" /> : <span className="size-5 rounded-full border-2 border-current opacity-25" />}
+            {methods.includes(m) ? <CheckCircle2 className="size-5 text-[#397bc4]" /> : <span className="size-5 rounded-full border-2 border-current opacity-25" />}
             <span className={methods.includes(m) ? "" : "opacity-60"}>{METHOD_LABEL[m]}</span>
             {m === "google" && hasGoogle && user.google_email && <span className="text-[13px] opacity-65">{user.google_email}</span>}
           </li>

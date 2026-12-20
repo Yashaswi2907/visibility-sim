@@ -27,7 +27,7 @@ function TripCard({ t, onDelete, onRecheck, busy }: { t: Trip; onDelete: () => v
         <ul className="mt-3 divide-y divide-ink/5">
           {t.analyses.slice(0, 5).map((a) => (
             <li key={a.simulation_id} className="flex flex-wrap items-center gap-3 py-2 text-sm">
-              <span className="size-2.5 rounded-full" style={{ background: a.recommended_level ? LEVEL_COLOR[a.recommended_level] : "#93a4b4" }} />
+              <span className="size-2.5 rounded-full" style={{ background: a.recommended_level ? LEVEL_COLOR[a.recommended_level] : "#7f93ad" }} />
               <span className="min-w-[10rem]">{a.departure_local ? `Departure ${a.departure_local.replace("T", " ")}` : new Date(a.created_at).toLocaleString()}</span>
               <StatusPill status={a.status} />
               {a.recommended && <span className="text-ink/60">Recommended {a.recommended}</span>}
@@ -40,7 +40,7 @@ function TripCard({ t, onDelete, onRecheck, busy }: { t: Trip; onDelete: () => v
   );
 }
 
-export default function Trips() {
+export default function Trips({ embedded }: { embedded?: boolean } = {}) {
   const trips = useAsync(() => api.trips.list(), []);
   const nav = useNavigate();
   const [o, setO] = useState<PlaceRef | null>(null);
@@ -70,13 +70,14 @@ export default function Trips() {
   return (
     <div className="max-w-5xl mx-auto space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div><h1 className="font-display text-3xl md:text-4xl">My trips</h1><p className="text-ink/60 mt-1">Journeys you make often. Re-check them before you leave.</p></div>
+        {embedded ? <p className="text-ink/70">Journeys you make often. Re-check them for a new departure time before you leave.</p>
+          : <div><h1 className="font-display text-3xl md:text-4xl">My trips</h1><p className="text-ink/60 mt-1">Journeys you make often. Re-check them before you leave.</p></div>}
         <button onClick={() => setAdding((v) => !v)} className="h-11 px-4 rounded-full bg-forest text-white flex items-center gap-2"><Plus className="size-4" />Add a trip</button>
       </div>
       {adding && (
         <section className="bg-white rounded-[18px] border border-ink/10 p-5 grid md:grid-cols-2 gap-4">
-          <PlaceInput label="Starting point" placeholder="Where are you starting from?" value={o} onChange={setO} accent="#0fb8a9" allowLocate />
-          <PlaceInput label="Destination" placeholder="Where do you want to go?" value={d} onChange={setD} accent="#ff7a2f" />
+          <PlaceInput label="Starting point" placeholder="Where are you starting from?" value={o} onChange={setO} accent="#397bc4" allowLocate />
+          <PlaceInput label="Destination" placeholder="Where do you want to go?" value={d} onChange={setD} accent="#397bc4" />
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Trip name (optional)" aria-label="Trip name" maxLength={120} className="field h-12 px-4" />
           <button onClick={add} disabled={busy === "new"} className="h-12 rounded-[10px] bg-dawn text-white font-semibold">Save trip</button>
           {err !== null && <div className="md:col-span-2"><ErrorBox error={err} /></div>}

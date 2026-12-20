@@ -62,7 +62,7 @@ class SQLiteRepository:
         """Additive, idempotent migrations for databases created by earlier versions."""
         cols = {r[1] for r in self._db.execute("PRAGMA table_info(users)")}
         for name, ddl in (("google_sub", "TEXT"), ("google_email", "TEXT"), ("google_linked_at", "TEXT"),
-                          ("password_set", "INTEGER NOT NULL DEFAULT 1")):
+                          ("password_set", "INTEGER NOT NULL DEFAULT 1"), ("terms_accepted_at", "TEXT")):
             if name not in cols:
                 self._db.execute(f"ALTER TABLE users ADD COLUMN {name} {ddl}")
         self._db.execute("CREATE UNIQUE INDEX IF NOT EXISTS users_google_sub ON users(google_sub) WHERE google_sub IS NOT NULL")

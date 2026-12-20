@@ -1,6 +1,6 @@
 import { Compass, Mountain, Navigation } from "lucide-react";
 import { lazy, Suspense } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Loading } from "../../components/common/ui";
 import AnalysisExperience from "../../components/route/AnalysisExperience";
 import RouteForm from "../../components/route/RouteForm";
@@ -8,7 +8,7 @@ import RouteResults from "../../components/route/RouteResults";
 import { useAsync } from "../../hooks/useAsync";
 import { api } from "../../services/api";
 import { toast } from "../../store";
-import type { RouteAnalysis } from "../../types/api";
+import type { PlaceRef, RouteAnalysis } from "../../types/api";
 
 const WinterScene = lazy(() => import("../../components/route/WinterScene"));
 
@@ -16,7 +16,7 @@ export async function saveTrip(a: RouteAnalysis, nav: (to: string) => void) {
   try {
     await api.trips.create({ origin: a.origin, destination: a.destination, analysis_id: a.simulation.id });
     toast.success("Trip saved to My Trips");
-    nav("/user/trips");
+    nav("/user/journeys?tab=saved");
   } catch (e) { toast.error(e instanceof Error ? e.message : "Could not save the trip"); }
 }
 
@@ -24,6 +24,7 @@ export default function FindRoute() {
   const [params, setParams] = useSearchParams();
   const simId = params.get("sim");
   const nav = useNavigate();
+  const loc = useLocation();
   const sim = useAsync(() => (simId ? api.simulation(simId) : Promise.resolve(null)), [simId]);
   const recent = useAsync(() => api.history({ page_size: 50 }).then((p) => p.items.filter((s) => s.config.mode === "route").slice(0, 4)), []);
 
@@ -41,7 +42,7 @@ export default function FindRoute() {
     <div className="max-w-[1500px] mx-auto space-y-6">
       <section className="relative overflow-hidden rounded-[24px] bg-night text-white">
         <Suspense fallback={null}><WinterScene className="absolute inset-0 opacity-80" /></Suspense>
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0b1b2e] via-[#0b1b2e]/80 to-[#0b1b2e]/10" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#102747] via-[#102747]/80 to-[#102747]/10" />
         <div className="relative grid lg:grid-cols-[1fr_480px] gap-8 p-6 md:p-10 items-center min-h-[560px]">
           <div>
             <div className="text-mint text-sm font-medium flex items-center gap-2"><Compass className="size-4" />Find your safest route</div>
@@ -53,7 +54,7 @@ export default function FindRoute() {
               ))}
             </ul>
           </div>
-          <RouteForm dark onStarted={(s) => setParams({ sim: s.id })} />
+          <RouteForm dark initial={(loc.state as { origin?: PlaceRef; destination?: PlaceRef } | null) ?? undefined} onStarted={(s) => setParams({ sim: s.id })} />
         </div>
       </section>
 

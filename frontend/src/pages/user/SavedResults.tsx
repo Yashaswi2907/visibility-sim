@@ -12,22 +12,27 @@ type Kind = "all" | "route" | "place" | "practice";
 const kindOf = (s: SimulationRecord): Exclude<Kind, "all"> => s.config.mode === "route" ? "route" : s.config.mode === "real" ? "place" : "practice";
 const linkOf = (s: SimulationRecord) => kindOf(s) === "route" ? `/user/route?sim=${s.id}` : `/user/check?sim=${s.id}`;
 
-export default function SavedResults() {
+export default function SavedResults({ embedded }: { embedded?: boolean } = {}) {
   const list = useAsync(() => api.history({ page_size: 100 }), []);
   const [k, setK] = useState<Kind>("all");
+  const [q, setQ] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
-  const items = useMemo(() => (list.data?.items ?? []).filter((s) => k === "all" || kindOf(s) === k), [list.data, k]);
+  const items = useMemo(() => (list.data?.items ?? []).filter((s) => (k === "all" || kindOf(s) === k)
+    && (!q.trim() || s.scenario_name.toLowerCase().includes(q.trim().toLowerCase()))), [list.data, k, q]);
   const dl = async (s: SimulationRecord) => {
     setBusy(s.id);
     try { await downloadExport(s.id, kindOf(s) === "route" ? "route_pdf" : "user_pdf"); toast.success("Report downloaded"); }
     catch (e) { toast.error(e instanceof Error ? e.message : "Download failed"); } finally { setBusy(null); }
   };
   return (
-    <div className="max-w-5xl mx-auto space-y-5">
+    <div className={embedded ? "space-y-5" : "max-w-5xl mx-auto space-y-5"}>
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div><h1 className="font-display text-3xl md:text-4xl">Saved results</h1><p className="text-ink/60 mt-1">Every route comparison and road check you ran, with its report.</p></div>
-        <div className="flex bg-white rounded-full p-1 border border-ink/10" role="tablist">
-          {([["all", "All"], ["route", "Routes"], ["place", "Places"], ["practice", "Practice"]] as [Kind, string][]).map(([v, l]) => (
+        {embedded ? (
+          <label className="flex-1 min-w-[14rem] max-w-md"><span className="sr-only">Search journeys</span>
+            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by place, e.g. Shimla" className="field h-10 w-full px-3 text-sm" /></label>
+        ) : <div><h1 className="font-display text-3xl md:text-4xl">Saved results</h1><p className="text-ink/60 mt-1">Every route comparison and road check you ran, with its report.</p></div>}
+        <div className="flex bg-white rounded-full p-1 border border-ink/10" role="tablist" aria-label="Filter by type">
+          {([["all", "All"], ["route", "Route comparisons"], ["place", "Road checks"], ["practice", "Practice (synthetic)"]] as [Kind, string][]).map(([v, l]) => (
             <button key={v} role="tab" aria-selected={k === v} onClick={() => setK(v)} className={`h-8 px-3 rounded-full text-sm ${k === v ? "bg-forest text-white" : ""}`}>{l}</button>))}
         </div>
       </div>
@@ -48,7 +53,7 @@ export default function SavedResults() {
                   <div className="text-xs text-ink/55 flex flex-wrap items-center gap-2 mt-0.5">
                     <StatusPill status={s.status} />
                     {new Date(s.created_at).toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}
-                    {kind === "route" && sm?.recommended && <span className="flex items-center gap-1">· recommended {sm.recommended}<span className="size-2 rounded-full" style={{ background: sm.recommended_level ? LEVEL_COLOR[sm.recommended_level] : "#999" }} /></span>}
+                    {kind === "route" && sm?.recommended && <span className="flex items-center gap-1">· recommended {sm.recommended}{(sm as { recommended_score?: number }).recommended_score != null && ` (risk score ${Math.round((sm as { recommended_score: number }).recommended_score)})`}<span className="size-2 rounded-full" style={{ background: sm.recommended_level ? LEVEL_COLOR[sm.recommended_level] : "#999" }} /></span>}
                     {s.error && <span className="text-coral">· {s.error.slice(0, 90)}</span>}
                   </div>
                 </div>

@@ -101,7 +101,6 @@ Resources:
       PackageType: Image
       ImageConfig: { Command: ["src.worker.handler"] }
       Timeout: 300
-      ReservedConcurrentExecutions: 5          # cost guard: caps parallel simulations
       Policies:
         - DynamoDBCrudPolicy: { TableName: !Ref Table }
         - S3CrudPolicy: { BucketName: !Ref ResultsBucket }

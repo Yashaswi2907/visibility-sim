@@ -62,7 +62,7 @@ export const VS_MAP_STYLE: google.maps.MapTypeStyle[] = [
   { featureType: "poi.park", elementType: "geometry", stylers: [{ visibility: "on" }, { color: "#d7e3da" }] },
   { featureType: "transit", stylers: [{ visibility: "off" }] },
   { featureType: "road", elementType: "geometry", stylers: [{ color: "#ffffff" }] },
-  { featureType: "road.highway", elementType: "geometry", stylers: [{ color: "#eef7fb" }] },
+  { featureType: "road.highway", elementType: "geometry", stylers: [{ color: "#f8fafd" }] },
   { featureType: "road.highway", elementType: "geometry.stroke", stylers: [{ color: "#c9c4b4" }] },
   { featureType: "road", elementType: "labels.icon", stylers: [{ visibility: "off" }] },
   { featureType: "water", elementType: "geometry", stylers: [{ color: "#b9cdd1" }] },

@@ -35,7 +35,7 @@ export function segmentStyle(result: SimulationResult, i: number, frame: number,
     const v = sampleAt(result.series.visibility_m, frame, i);
     return { color: visColor(v), value: v };
   }
-  if (layer === "roads") return { color: "#14283f", value: 0 };
+  if (layer === "roads") return { color: "#1a3459", value: 0 };
   const r = sampleAt(result.series.risk, frame, i);
   return { color: RISK_COLORS[categorize(r, result.thresholds)], value: r };
 }
@@ -45,8 +45,8 @@ export function visColor(v: number): string {
   if (v < 200) return "#d84d3e";
   if (v < 500) return "#c56d43";
   if (v < 1000) return "#d9b85c";
-  if (v < 5000) return "#7fe3f0";
-  return "#0fb8a9";
+  if (v < 5000) return "#bfddf7";
+  return "#397bc4";
 }
 
 export function fogOpacity(result: SimulationResult, i: number, frame: number): number {

@@ -11,4 +11,5 @@ frontend/dist/
 samconfig.local.toml
 .env.local
 .env.*.local
-.DS_Store
+
+local-env.json

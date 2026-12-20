@@ -30,3 +30,17 @@ README → Tests).
 | Optimisation | Baseline, Greedy, MILP (HiGHS), budget, capacity, residual risk | Working | `tests/test_optimizer.py` |
 | 3D twin | Road network, fog particles, risk colours, markers, camera, timeline, playback | Working | Driven by backend output; route 3D uses `/api/routes/{id}/route/{k}` |
 | AWS | Lambda, API Gateway, DynamoDB, S3, CloudWatch, SAM; local mode without AWS | Working (local), template unchanged except the `GoogleClientId` parameter | `tests/test_aws_storage.py` (moto); live deployment not run here |
+
+## Update (20 Dec 2026, evening): winter redesign
+
+| Area | Feature | Status | Notes |
+|---|---|---|---|
+| Route finder | Real 3D map of routes | **Added** | MapLibre with Terrain Tiles on AWS Open Data and OSM streets; tilt, rotate, terrain toggle, fly-along camera, segment click. The old "3D view" is now named "Fog simulation". |
+| 3D twin | Long routes rendered empty | **Fixed** | Adaptive scene scale (see `scene3d/geometry.ts`) |
+| Design | Approved winter palette, frosted navigation, topographic textures, cobalt actions | **Reworked** | Tokens in `styles/index.css`; the admin uses the same tokens through `.admin-light` |
+| User portal | Overview · Find Safest Route · My Journeys · Saved Places · Profile | **Reworked** | My Journeys = history (search, filters) + saved journeys; old URLs redirect |
+| User portal | Saved places (CRUD, one-tap use in search) | **Added** | `/api/places`, `Places.tsx`, chips in `RouteForm` |
+| Auth | Forgot password | **Added (honest)** | No email service: the API says so; admins can issue a one-time temporary password |
+| Auth | Terms acceptance at registration | **Added** | `accepted_terms` → `terms_accepted_at` |
+| Admin | Eight sections | **Reworked** | Users, Activity, Road & Weather Data, Risk & Optimization, Model Settings, AWS & System Health, Audit Logs |
+| Homepage | New hero, nav with active section, features, sample journey, AWS live status, technology, trust, about, footer, Terms/Privacy | **Reworked / Added** | |

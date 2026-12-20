@@ -66,7 +66,7 @@ export default function AnalysisExperience({ simId, title, onDone, onRetry }: { 
   return (
     <div className="relative overflow-hidden rounded-[22px] bg-night text-white min-h-[560px] lg:min-h-[640px]">
       <Suspense fallback={null}><WinterScene className="absolute inset-0 opacity-90" dense /></Suspense>
-      <div className="absolute inset-0 bg-gradient-to-r from-[#0b1b2e]/95 via-[#0b1b2e]/70 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-r from-[#102747]/95 via-[#102747]/70 to-transparent" />
       <div className="relative grid lg:grid-cols-[minmax(0,560px)_1fr] gap-8 p-6 md:p-10">
         <div>
           <div className="text-mint text-sm font-medium flex items-center gap-2"><Sparkles className="size-4" />{title}</div>

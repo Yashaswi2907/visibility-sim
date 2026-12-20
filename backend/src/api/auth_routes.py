@@ -25,6 +25,8 @@ def register(body: RegisterIn, request: Request, response: Response, ctx: AppCon
         user = ctx.repo.create_user(body.email, body.name.strip(), hash_password(body.password), "USER")
     except ValueError:
         raise HTTPException(status.HTTP_409_CONFLICT, "email already registered") from None
+    if body.accepted_terms:
+        user = ctx.repo.update_user(user["id"], terms_accepted_at=now_iso())
     ctx.audit(user["email"], "user.register", user["id"])
     csrf = set_session(response, ctx, user)
     return {"user": public_user(user), "csrf_token": csrf}
@@ -105,7 +107,7 @@ def change_password(body: ChangePasswordIn, response: Response, user: dict = Dep
 import jwt as _jwt  # noqa: E402
 
 from ..auth import google as g  # noqa: E402
-from ..schemas.api import GoogleAuthIn, GoogleConnectIn, GoogleLinkIn  # noqa: E402
+from ..schemas.api import ForgotPasswordIn, GoogleAuthIn, GoogleConnectIn, GoogleLinkIn  # noqa: E402
 
 ADMIN_DENIED = "This Google account is not authorized for administrator access."
 LINK_TTL_S = 600
@@ -229,3 +231,17 @@ def google_disconnect(user: dict = Depends(current_user), ctx: AppContext = Depe
     user = ctx.repo.update_user(user["id"], google_sub=None, google_email=None, google_linked_at=None)
     ctx.audit(user["email"], "auth.google_unlink", user["id"])
     return {"user": public_user(user)}
+
+
+
+# ------------------------------------------------------------------ password reset (honest)
+@router.post("/forgot-password")
+def forgot_password(body: ForgotPasswordIn, request: Request, ctx: AppContext = Depends(ctx_dep)):
+    """No email service is configured in this project, so no email is sent and the API says so.
+    The same answer is given for every address, so it does not reveal which accounts exist."""
+    if not ctx.limiter.hit(f"forgot:{client_ip(request)}", 10, 600):
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "too many requests, try later")
+    ctx.audit(str(body.email).lower(), "auth.password_reset_requested", None, "info", {"delivery": "not_configured"})
+    return {"email_delivery": False,
+            "message": "Password reset by email is not available on this server because no email service is configured. "
+                       "Ask an administrator to reset your password; if you signed up with Google, use Continue with Google."}

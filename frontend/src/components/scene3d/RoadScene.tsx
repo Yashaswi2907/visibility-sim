@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { usePlayback, useUi } from "../../store";
 import type { OptReport, SimulationResult } from "../../types/api";
 import { activeInterventions, categorize, fmtVis, INTERVENTION_COLORS, INTERVENTION_SHORT, RISK_COLORS } from "../../utils/risk";
-import { buildFrame, resample, ribbon, rng, sampleAngle, sampleAt, sampleScalar, type SceneFrame } from "./geometry";
+import { buildFrame, resample, ribbon, rng, SCALE, sampleAngle, sampleAt, sampleScalar, type SceneFrame } from "./geometry";
 
 const MAX_SEG = 48;
 const ROAD_W = 0.55;
@@ -33,7 +33,10 @@ interface SegGeo {
 
 function roadWidth(result: SimulationResult, frame: SceneFrame) {
   // synthetic scenes keep their original look; real networks scale with the region (min ~8 m, max 55 m)
-  return result.mode === "real" ? Math.min(0.55, Math.max(0.08, (frame.extent - 6) * 0.018)) : ROAD_W;
+  if (result.mode !== "real") return ROAD_W;
+  // long routes are drawn at a reduced scale: keep the road clearly visible across the whole scene
+  if (frame.scale < SCALE) return Math.min(0.9, Math.max(0.5, frame.extent * 0.014));
+  return Math.min(0.55, Math.max(0.08, (frame.extent - 6) * 0.018));
 }
 
 function useSceneData(result: SimulationResult) {
@@ -147,7 +150,7 @@ const Signs = memo(function Signs({ segs }: { segs: SegGeo[] }) {
         return (
           <group key={s.id} position={pos}>
             <mesh position={[0, 0.22, 0]}><cylinderGeometry args={[0.015, 0.015, 0.44, 5]} /><meshStandardMaterial color="#5b625e" /></mesh>
-            <mesh position={[0, 0.48, 0]} rotation={[0, Math.atan2(dir.x, dir.z), 0]}><boxGeometry args={[0.22, 0.14, 0.015]} /><meshStandardMaterial color="#eef7fb" /></mesh>
+            <mesh position={[0, 0.48, 0]} rotation={[0, Math.atan2(dir.x, dir.z), 0]}><boxGeometry args={[0.22, 0.14, 0.015]} /><meshStandardMaterial color="#f8fafd" /></mesh>
           </group>
         );
       })}
@@ -182,7 +185,7 @@ function Roads({ segs, result, interactive }: { segs: SegGeo[]; result: Simulati
       {segs.map((s, i) => (
         <group key={s.id}>
           <mesh geometry={s.halo} ref={(el) => { halos.current[i] = el; }} visible={false}>
-            <meshBasicMaterial color="#eef7fb" />
+            <meshBasicMaterial color="#f8fafd" />
           </mesh>
           <mesh geometry={s.road} receiveShadow>
             <meshStandardMaterial ref={(el) => { mats.current[i] = el; }} roughness={0.7} />
@@ -203,9 +206,18 @@ function Roads({ segs, result, interactive }: { segs: SegGeo[]; result: Simulati
 }
 
 function Junctions({ result, frame, w }: { result: SimulationResult; frame: SceneFrame; w: number }) {
+  // mark real intersections only: pass-through points (e.g. the ~5 km section breaks along a route) are not junctions
+  const degree = useMemo(() => {
+    const d = new Map<number, number>();
+    for (const sg of result.network.segments) {
+      d.set(sg.from_node, (d.get(sg.from_node) ?? 0) + 1);
+      d.set(sg.to_node, (d.get(sg.to_node) ?? 0) + 1);
+    }
+    return d;
+  }, [result]);
   return (
     <group>
-      {result.network.nodes.map((n) => {
+      {result.network.nodes.filter((n) => (degree.get(n.id) ?? 0) !== 2).map((n) => {
         const v = frame.toScene(n.x, n.y, n.z);
         return (
           <mesh key={n.id} position={[v.x, frame.height(v.x, v.z) + 0.03, v.z]}>
@@ -460,7 +472,7 @@ function TimeReadout({ result }: { result: SimulationResult }) {
       <div className="flex items-center gap-2">
         <svg width="26" height="26" viewBox="-13 -13 26 26" aria-label={`wind from ${dir.toFixed(0)} degrees`}>
           <circle r="12" fill="none" stroke="currentColor" strokeOpacity="0.25" />
-          <g transform={`rotate(${(dir + 180) % 360})`}><path d="M0 -10 L4 2 L0 -1 L-4 2 Z" fill="#7fe3f0" /></g>
+          <g transform={`rotate(${(dir + 180) % 360})`}><path d="M0 -10 L4 2 L0 -1 L-4 2 Z" fill="#bfddf7" /></g>
         </svg>
         <div><div className="label-caps opacity-60">wind</div><div>{ws.toFixed(1)} m/s · {dir.toFixed(0)}°</div></div>
       </div>
@@ -520,15 +532,15 @@ export default function RoadScene({ result, optimization, variant = "workspace",
   };
 
   return (
-    <div ref={wrap} className={`relative overflow-hidden bg-[#dbe9ef] ${className}`} data-testid="road-scene">
+    <div ref={wrap} className={`relative overflow-hidden bg-[#dcebf7] ${className}`} data-testid="road-scene">
       <Canvas
         dpr={low ? 1 : [1, 1.75]}
         gl={{ antialias: !low, powerPreference: "high-performance", preserveDrawingBuffer: false }}
         camera={{ fov: 42, near: 0.1, far: 500, position: [e, e, e] }}
         onPointerMissed={() => interactive && usePlayback.getState().select(null, false)}
       >
-        <color attach="background" args={["#dbe9ef"]} />
-        <fog attach="fog" args={["#dbe9ef", e * 2.2, e * 5]} />
+        <color attach="background" args={["#dcebf7"]} />
+        <fog attach="fog" args={["#dcebf7", e * 2.2, e * 5]} />
         <hemisphereLight args={["#f4f6f2", "#6f7d75", 0.9]} />
         <directionalLight position={[e, e * 1.6, e * 0.4]} intensity={1.15} color="#fffaf0" />
         <Terrain frame={frame} low={low} />

@@ -49,16 +49,16 @@ function Road({ moving }: { moving: boolean }) {
   return (
     <group>
       <mesh geometry={roadGeo}><meshStandardMaterial color="#1c2f45" roughness={0.9} /></mesh>
-      <mesh ref={glow} geometry={glowGeo}><meshBasicMaterial color="#12c8b8" transparent opacity={0.8} /></mesh>
+      <mesh ref={glow} geometry={glowGeo}><meshBasicMaterial color="#397bc4" transparent opacity={0.8} /></mesh>
       <group ref={dashes}>
         {Array.from({ length: 40 }, (_, i) => {
           const p = curve.getPoint(i / 40);
-          return <mesh key={i} position={[p.x, p.y + 0.02, p.z]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[0.06, 0.35]} /><meshBasicMaterial color="#eef7fb" /></mesh>;
+          return <mesh key={i} position={[p.x, p.y + 0.02, p.z]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[0.06, 0.35]} /><meshBasicMaterial color="#f8fafd" /></mesh>;
         })}
       </group>
       <group ref={car} position={[0.35, 0.12, 4]}>
-        <mesh><boxGeometry args={[0.32, 0.16, 0.6]} /><meshStandardMaterial color="#ff7a2f" metalness={0.3} roughness={0.4} /></mesh>
-        <mesh position={[0, 0.12, -0.05]}><boxGeometry args={[0.26, 0.1, 0.3]} /><meshStandardMaterial color="#0b1b2e" /></mesh>
+        <mesh><boxGeometry args={[0.32, 0.16, 0.6]} /><meshStandardMaterial color="#397bc4" metalness={0.3} roughness={0.4} /></mesh>
+        <mesh position={[0, 0.12, -0.05]}><boxGeometry args={[0.26, 0.1, 0.3]} /><meshStandardMaterial color="#102747" /></mesh>
         <pointLight position={[0, 0.1, -0.5]} color="#fff6d8" intensity={2.5} distance={4} />
       </group>
     </group>
@@ -102,21 +102,21 @@ function FogLayers({ moving }: { moving: boolean }) {
   );
 }
 
-function Mountains() {
+function Mountains({ day }: { day?: boolean }) {
   const shapes = useMemo(() => Array.from({ length: 9 }, (_, i) => ({ x: (i - 4) * 9 + (i % 2) * 3, h: 6 + ((i * 7) % 5) * 2.2, z: -60 - (i % 3) * 8 })), []);
   return (
     <group>
       {shapes.map((s, i) => (
         <group key={i} position={[s.x, 0, s.z]}>
-          <mesh position={[0, s.h / 2, 0]}><coneGeometry args={[s.h * 0.9, s.h, 4]} /><meshStandardMaterial color="#2b4a6b" flatShading /></mesh>
-          <mesh position={[0, s.h * 0.86, 0]}><coneGeometry args={[s.h * 0.26, s.h * 0.3, 4]} /><meshStandardMaterial color="#eef7fb" flatShading /></mesh>
+          <mesh position={[0, s.h / 2, 0]}><coneGeometry args={[s.h * 0.9, s.h, 4]} /><meshStandardMaterial color={day ? "#8fb2d9" : "#2b4a6b"} flatShading /></mesh>
+          <mesh position={[0, s.h * 0.86, 0]}><coneGeometry args={[s.h * 0.26, s.h * 0.3, 4]} /><meshStandardMaterial color="#f8fafd" flatShading /></mesh>
         </group>
       ))}
     </group>
   );
 }
 
-export default function WinterScene({ className = "", dense = false }: { className?: string; dense?: boolean }) {
+export default function WinterScene({ className = "", dense = false, day = false }: { className?: string; dense?: boolean; day?: boolean }) {
   const reduced = useUi((s) => s.reducedMotion);
   const low = useUi((s) => s.lowQuality);
   const moving = !reduced;
@@ -124,12 +124,12 @@ export default function WinterScene({ className = "", dense = false }: { classNa
     <div className={`pointer-events-none ${className}`} aria-hidden>
       <Canvas dpr={low ? 1 : [1, 1.5]} camera={{ position: [0, 2.2, 8], fov: 55 }} frameloop={moving ? "always" : "demand"}
         gl={{ antialias: !low, powerPreference: "low-power" }}>
-        <color attach="background" args={["#0b1b2e"]} />
-        <fog attach="fog" args={["#16324d", 10, 62]} />
-        <hemisphereLight args={["#bfefff", "#0b1b2e", 0.9]} />
-        <directionalLight position={[6, 8, 4]} intensity={0.7} color="#ffd9b0" />
+        <color attach="background" args={[day ? "#cfe4f8" : "#102747"]} />
+        <fog attach="fog" args={[day ? "#dceafa" : "#16324d", 10, 62]} />
+        <hemisphereLight args={["#bfefff", day ? "#a9c8e9" : "#102747", day ? 1.1 : 0.9]} />
+        <directionalLight position={[6, 8, 4]} intensity={day ? 1.1 : 0.7} color={day ? "#ffffff" : "#ffd9b0"} />
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -20]}><planeGeometry args={[120, 120]} /><meshStandardMaterial color="#dbeef4" roughness={1} /></mesh>
-        <Mountains />
+        <Mountains day={day} />
         <Road moving={moving} />
         <FogLayers moving={moving} />
         <Snow moving={moving} count={low ? 300 : dense ? 1400 : 800} />

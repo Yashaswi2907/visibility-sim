@@ -71,8 +71,8 @@ export function fmtBytes(b: number | null | undefined): string {
 
 export const INTERVENTION_COLORS: Record<string, string> = {
   signage: "#d9b85c",
-  speed_reduction: "#7fe3f0",
-  patrol: "#eef7fb",
+  speed_reduction: "#bfddf7",
+  patrol: "#f8fafd",
 };
 
 export const INTERVENTION_SHORT: Record<string, string> = {

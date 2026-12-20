@@ -14,7 +14,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from .api import (admin_routes, auth_routes, check_routes, geo_routes, public_routes, route_routes, scenario_routes,
+from .api import (admin_routes, auth_routes, check_routes, geo_routes, place_routes, public_routes, route_routes, scenario_routes,
                   simulation_routes, user_routes)
 from .config import Settings, load_settings
 from .services.context import AppContext, build_context, seed_builtin_scenarios
@@ -59,7 +59,7 @@ def create_app(settings: Settings | None = None, ctx: AppContext | None = None) 
     def health():
         return {"status": "ok", "mode": app.state.ctx.settings.mode.upper()}
 
-    for r in (public_routes, auth_routes, user_routes, scenario_routes, check_routes, route_routes, simulation_routes, geo_routes,
+    for r in (public_routes, auth_routes, user_routes, scenario_routes, check_routes, route_routes, place_routes, simulation_routes, geo_routes,
               admin_routes):
         app.include_router(r.router)
     _mount_frontend(app)

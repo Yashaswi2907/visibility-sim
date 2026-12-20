@@ -93,3 +93,16 @@ See [authentication.md](authentication.md#google-sign-in-google-identity-service
 | POST | `/api/auth/google/disconnect` | session + CSRF | Only for accounts that also have a password. |
 
 `User` objects now include `auth_methods` (`["password"]`, `["google"]` or both) and `google_email`.
+
+## Saved places, password reset
+
+| Method | Path | Auth | Purpose |
+|---|---|---|---|
+| GET | `/api/places` | user | Your saved places. |
+| POST | `/api/places` | user + CSRF | `{label, name, lat, lon}`. Up to 50; labels are unique per user. |
+| PATCH | `/api/places/{id}` | user + CSRF | Rename or move a place (`lat` and `lon` together). |
+| DELETE | `/api/places/{id}` | user + CSRF | Delete a place. |
+| POST | `/api/auth/forgot-password` | public | `{email}`. Returns `{email_delivery: false, message}`, the same for every address; no email service is configured. |
+| POST | `/api/admin/users/{id}/reset-password` | admin + CSRF | One-time temporary password, returned once. Ends the user's sessions; audited without the password. |
+
+`POST /api/auth/register` also accepts `accepted_terms: true` (stored as `terms_accepted_at`).

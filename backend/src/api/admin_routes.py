@@ -97,6 +97,24 @@ def set_role(user_id: str, body: RolePatch, admin: dict = Depends(require_admin)
     return public_user(u)
 
 
+@router.post("/users/{user_id}/reset-password")
+def reset_password(user_id: str, admin: dict = Depends(require_admin), ctx: AppContext = Depends(ctx_dep)):
+    """Issue a one-time temporary password (shown once to the admin, never stored or logged in plain text).
+    All of the user's sessions end; they should change it after signing in."""
+    import secrets
+    import string
+    u = _user(ctx, user_id)
+    alphabet = string.ascii_letters + string.digits
+    while True:
+        temp = "".join(secrets.choice(alphabet) for _ in range(14))
+        if any(c.islower() for c in temp) and any(c.isupper() for c in temp) and any(c.isdigit() for c in temp):
+            break
+    from ..auth.security import hash_password
+    u = ctx.repo.update_user(user_id, password_hash=hash_password(temp), password_set=True, token_version=u["token_version"] + 1)
+    ctx.audit(admin["email"], "admin.password_reset", user_id)
+    return {"user": public_user(u), "temporary_password": temp}
+
+
 # ---------------------------------------------------------------- simulations
 @router.get("/simulations")
 def simulations(status_: str | None = Query(None, alias="status"), user_id: str | None = None,

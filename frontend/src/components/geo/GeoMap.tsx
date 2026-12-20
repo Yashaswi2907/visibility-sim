@@ -102,8 +102,8 @@ export default function GeoMap({ className = "", focus, marker, regionRing, draw
     if (!ready || !marker || !HtmlRef.current) return;
     const m = new HtmlRef.current(marker.lat, marker.lon,
       `<div style="transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;pointer-events:none">
-        <div style="background:#0b1b2e;color:#eef7fb;font:500 11px 'IBM Plex Mono',monospace;padding:3px 6px;border-left:2px solid #c56d43;white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis">${escapeHtml(marker.label)}</div>
-        <div style="width:2px;height:14px;background:#0b1b2e"></div><div style="width:9px;height:9px;border-radius:50%;background:#c56d43;border:2px solid #0b1b2e;margin-top:-2px"></div></div>`, "");
+        <div style="background:#102747;color:#f8fafd;font:500 11px 'IBM Plex Mono',monospace;padding:3px 6px;border-left:2px solid #c56d43;white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis">${escapeHtml(marker.label)}</div>
+        <div style="width:2px;height:14px;background:#102747"></div><div style="width:9px;height:9px;border-radius:50%;background:#c56d43;border:2px solid #102747;margin-top:-2px"></div></div>`, "");
     m.setMap(mapRef.current);
     return () => m.setMap(null);
   }, [marker, ready]);
@@ -206,8 +206,8 @@ export default function GeoMap({ className = "", focus, marker, regionRing, draw
     segs.forEach((s) => {
       const path = s.coords.map(([lat, lng]) => ({ lat, lng }));
       const fog = new maps.Polyline({ path, strokeColor: "#f4f6f3", strokeOpacity: 0, strokeWeight: 18, clickable: false, zIndex: 2, map });
-      const halo = new maps.Polyline({ path, strokeColor: "#0b1b2e", strokeOpacity: 0, strokeWeight: 11, clickable: false, zIndex: 3, map });
-      const main = new maps.Polyline({ path, strokeColor: "#14283f", strokeOpacity: 0.9, strokeWeight: 4, clickable, zIndex: 4, map });
+      const halo = new maps.Polyline({ path, strokeColor: "#102747", strokeOpacity: 0, strokeWeight: 11, clickable: false, zIndex: 3, map });
+      const main = new maps.Polyline({ path, strokeColor: "#1a3459", strokeOpacity: 0.9, strokeWeight: 4, clickable, zIndex: 4, map });
       if (clickable) main.addListener("click", () => usePlayback.getState().select(s.segment_id, true));
       created.set(s.segment_id, { main, fog, halo });
     });
@@ -238,7 +238,7 @@ export default function GeoMap({ className = "", focus, marker, regionRing, draw
           l.main.setOptions({ strokeColor: st.color, strokeOpacity: visible ? 0.95 : 0, strokeWeight: id === selected ? 7 : 5 });
           l.fog.setOptions({ strokeOpacity: layers.fog ? fogOpacity(result, i, frame) : 0 });
         } else {
-          l.main.setOptions({ strokeColor: "#14283f", strokeOpacity: visible ? 0.85 : 0, strokeWeight: id === selected ? 6 : 3 });
+          l.main.setOptions({ strokeColor: "#1a3459", strokeOpacity: visible ? 0.85 : 0, strokeWeight: id === selected ? 6 : 3 });
           l.fog.setOptions({ strokeOpacity: 0 });
         }
         l.halo.setOptions({ strokeOpacity: id === selected ? 0.9 : 0 });
@@ -274,7 +274,7 @@ export default function GeoMap({ className = "", focus, marker, regionRing, draw
       if (!optimization.assignments.some((a) => a.segment_id === s.segment_id)) return;
       keys.forEach((k, j) => {
         const [lat, lon] = s.midpoint_latlon ?? s.latlon![0];
-        const m = new H(lat, lon, `<div title="${INTERVENTION_SHORT[k] ?? k} on ${s.segment_id}" style="transform:translate(${-50 + (j - (keys.length - 1) / 2) * 110}%,-50%);background:#0b1b2e;color:${INTERVENTION_COLORS[k] ?? "#fff"};font:600 10px 'IBM Plex Mono',monospace;padding:2px 4px;border:1px solid ${INTERVENTION_COLORS[k] ?? "#fff"};cursor:pointer">${k === "signage" ? "▲ SIGN" : k === "patrol" ? "■ PATROL" : "◯ SPEED"}</div>`,
+        const m = new H(lat, lon, `<div title="${INTERVENTION_SHORT[k] ?? k} on ${s.segment_id}" style="transform:translate(${-50 + (j - (keys.length - 1) / 2) * 110}%,-50%);background:#102747;color:${INTERVENTION_COLORS[k] ?? "#fff"};font:600 10px 'IBM Plex Mono',monospace;padding:2px 4px;border:1px solid ${INTERVENTION_COLORS[k] ?? "#fff"};cursor:pointer">${k === "signage" ? "▲ SIGN" : k === "patrol" ? "■ PATROL" : "◯ SPEED"}</div>`,
           "", () => usePlayback.getState().select(s.segment_id, true));
         m.setMap(mapRef.current);
         ms.push({ m, seg: s.segment_id, key: k });
@@ -306,8 +306,8 @@ export default function GeoMap({ className = "", focus, marker, regionRing, draw
       ms.forEach((m, gi) => {
         const v = (name: string) => (h >= 0 ? w.hourly[name]?.[gi]?.[h] : null);
         const f = (x: number | null | undefined, d = 1) => (x === null || x === undefined ? "n/a" : x.toFixed(d));
-        m.setHtml(`<div style="transform:translate(-50%,-50%);background:rgba(17,26,23,.88);color:#eef7fb;font:10.5px 'IBM Plex Mono',monospace;padding:4px 6px;border:1px solid #0fb8a9;white-space:nowrap;pointer-events:none">
-          <div style="color:#7fe3f0;font-size:9px;letter-spacing:.1em">${simple ? `WEATHER · ${hourKey.slice(11)}` : `REAL · OPEN-METEO CELL ${gi + 1} · ${hourKey.slice(11)}`}</div>
+        m.setHtml(`<div style="transform:translate(-50%,-50%);background:rgba(17,26,23,.88);color:#f8fafd;font:10.5px 'IBM Plex Mono',monospace;padding:4px 6px;border:1px solid #397bc4;white-space:nowrap;pointer-events:none">
+          <div style="color:#bfddf7;font-size:9px;letter-spacing:.1em">${simple ? `WEATHER · ${hourKey.slice(11)}` : `REAL · OPEN-METEO CELL ${gi + 1} · ${hourKey.slice(11)}`}</div>
           ${f(v("temperature_2m"))}°C · RH ${f(v("relative_humidity_2m"), 0)}% · Td ${f(v("dew_point_2m"))}°C<br/>wind ${f(v("wind_speed_10m"))} m/s @ ${f(v("wind_direction_10m"), 0)}°</div>`);
       });
     };
@@ -347,7 +347,7 @@ export default function GeoMap({ className = "", focus, marker, regionRing, draw
   return (
     <div className={`relative ${className}`} data-testid="geo-map">
       <div ref={div} className="absolute inset-0" />
-      {status !== "ready" && <div className="absolute inset-0 grid place-items-center bg-[#dbe9ef] font-mono text-sm text-forest/70 pointer-events-none">loading Google Maps…</div>}
+      {status !== "ready" && <div className="absolute inset-0 grid place-items-center bg-[#dcebf7] font-mono text-sm text-forest/70 pointer-events-none">loading Google Maps…</div>}
       {status === "ready" && (
         <div className="absolute bottom-7 left-2 bg-paper/90 text-[10px] font-mono px-1.5 py-0.5 rounded-[2px] text-ink/80 pointer-events-auto">
           Roads © <a className="underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors (ODbL)

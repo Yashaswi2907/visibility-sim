@@ -1,15 +1,20 @@
 import * as THREE from "three";
 import type { SimulationResult } from "../../types/api";
 
-/** 1 scene unit = 100 m horizontally; vertical exaggeration keeps relief readable. */
+/** Base scale: 1 scene unit = 100 m horizontally; vertical exaggeration keeps relief readable.
+ *  Large areas (long routes) are scaled down so the whole scene stays inside the camera's range. */
 export const SCALE = 1 / 100;
 export const VERT = 1.6;
+/** Largest horizontal span of a scene, in scene units (≈ a 8 km area at the base scale). */
+export const MAX_SPAN = 80;
 
 export interface SceneFrame {
   cx: number; cy: number; baseZ: number;
   toScene: (x: number, y: number, z: number) => THREE.Vector3;
   height: (sx: number, sz: number) => number; // terrain height at scene coords
   extent: number;                              // half-size of the terrain in scene units
+  scale: number;                               // scene units per metre (horizontal)
+  metresPerUnit: number;
   samples: Float32Array;                       // scene-space (x, z, h) samples used for IDW
 }
 
@@ -28,8 +33,12 @@ export function buildFrame(result: SimulationResult): SceneFrame {
   const [x0, y0, x1, y1] = result.network.bbox;
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
   const allZ = result.network.segments.flatMap((s) => s.polyline.map((p) => p[2]));
-  const baseZ = Math.min(...allZ);
-  const toScene = (x: number, y: number, z: number) => new THREE.Vector3((x - cx) * SCALE, (z - baseZ) * SCALE * VERT, -(y - cy) * SCALE);
+  const baseZ = allZ.length ? allZ.reduce((a, b) => Math.min(a, b), Infinity) : 0;
+  const span = Math.max(x1 - x0, y1 - y0, 1);
+  const scale = Math.min(SCALE, MAX_SPAN / span);
+  // when shrunk, exaggerate height more (sqrt of the shrink factor) so hills/mountains stay legible
+  const vscale = scale * VERT * Math.sqrt(SCALE / scale);
+  const toScene = (x: number, y: number, z: number) => new THREE.Vector3((x - cx) * scale, (z - baseZ) * vscale, -(y - cy) * scale);
 
   // IDW samples from every polyline vertex so the terrain passes through the roads
   const pts: number[] = [];
@@ -78,8 +87,8 @@ export function buildFrame(result: SimulationResult): SceneFrame {
     }
     return den > 0 ? num / den : meanH;
   };
-  const extent = Math.max(x1 - x0, y1 - y0) * SCALE * 0.5 + 6;
-  return { cx, cy, baseZ, toScene, height, extent, samples };
+  const extent = span * scale * 0.5 + 6;
+  return { cx, cy, baseZ, toScene, height, extent, samples, scale, metresPerUnit: 1 / scale };
 }
 
 /** Flat ribbon along a polyline (scene coordinates), lifted `lift` above the terrain. */

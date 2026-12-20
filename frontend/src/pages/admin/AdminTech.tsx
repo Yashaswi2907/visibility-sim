@@ -127,7 +127,7 @@ export function AdminRoadNetwork() {
         <div className="flex flex-wrap gap-2">
           <Input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search place" className="max-w-sm" />
           <Button variant="secondary" onClick={search}>Search</Button>
-          <select aria-label="Choose result" className="field-dark h-10 px-2 text-sm max-w-xs" value={center ? results.indexOf(center) : ""} onChange={(e) => setCenter(results[Number(e.target.value)] ?? null)}>
+          <select aria-label="Choose result" className="field-auto h-10 px-2 text-sm max-w-xs" value={center ? results.indexOf(center) : ""} onChange={(e) => setCenter(results[Number(e.target.value)] ?? null)}>
             <option value="">{results.length ? "choose a result" : "no results yet"}</option>
             {results.map((r, i) => <option key={i} value={i}>{r.display_name.slice(0, 70)}</option>)}
           </select>
@@ -314,10 +314,10 @@ export function Admin3D() {
     <div className="max-w-7xl space-y-4">
       <PageHeader kicker="3D simulation controls" title="Inspect any simulation in 3D" sub="All users' completed runs, real and synthetic, with the full technical segment inspector.">
         <div className="flex gap-2">
-          <select aria-label="Simulation" className="field-dark h-10 px-2 text-sm max-w-md" value={id ?? ""} onChange={(e) => setId(e.target.value)}>
+          <select aria-label="Simulation" className="field-auto h-10 px-2 text-sm max-w-md" value={id ?? ""} onChange={(e) => setId(e.target.value)}>
             {sims.data?.items.map((s) => <option key={s.id} value={s.id}>{s.scenario_name} · {fmtDate(s.completed_at)} · {s.id}</option>)}
           </select>
-          <select aria-label="Intervention overlay" className="field-dark h-10 px-2 text-sm" value={method} onChange={(e) => setMethod(e.target.value as typeof method)}>
+          <select aria-label="Intervention overlay" className="field-auto h-10 px-2 text-sm" value={method} onChange={(e) => setMethod(e.target.value as typeof method)}>
             <option value="milp">MILP overlay</option><option value="greedy">Greedy overlay</option><option value="none">No overlay</option></select>
         </div>
       </PageHeader>

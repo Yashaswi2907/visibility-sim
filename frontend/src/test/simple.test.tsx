@@ -50,7 +50,7 @@ describe("user navigation", () => {
     render(<MemoryRouter initialEntries={["/user/dashboard"]}><UserLayout /></MemoryRouter>);
     const nav = screen.getByRole("navigation", { name: "User portal" });
     const labels = within(nav).getAllByRole("link").map((l) => l.textContent);
-    expect(labels).toEqual(["Home", "Find Safest Route", "My Trips", "Saved Results", "My Account"]);
+    expect(labels).toEqual(["Overview", "Find Safest Route", "My Journeys", "Saved Places", "Profile"]);
     expect(screen.queryByText(/Advanced tools/i)).not.toBeInTheDocument();
   });
 });
@@ -63,7 +63,7 @@ describe("AWS showcase", () => {
       { id: "sam", name: "AWS SAM", kind: "tooling", status: "CONFIGURED", verified: false, detail: "template" }] };
     vi.spyOn(api, "platform").mockResolvedValue(st);
     render(<MemoryRouter><AwsShowcase /></MemoryRouter>);
-    expect(await screen.findByText("LOCAL MODE")).toBeInTheDocument();
+    expect(await screen.findByText("Local mode")).toBeInTheDocument();
     expect(screen.queryByText("IMPLEMENTED")).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Amazon S3: show details" }));
     expect(await screen.findByText(/S3 stores larger simulation outputs/, {}, { timeout: 3000 })).toBeInTheDocument();

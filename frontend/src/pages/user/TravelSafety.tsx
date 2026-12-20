@@ -68,7 +68,7 @@ export default function TravelSafety() {
                     <XAxis dataKey="label" tick={{ fontSize: 10 }} interval="preserveStartEnd" />
                     <YAxis domain={[0, 100]} tick={{ fontSize: 10 }} unit="%" />
                     <Tooltip />
-                    <Line type="monotone" dataKey="humidity_pct" name="Humidity %" stroke="#0fb8a9" dot={false} strokeWidth={2} />
+                    <Line type="monotone" dataKey="humidity_pct" name="Humidity %" stroke="#397bc4" dot={false} strokeWidth={2} />
                   </LineChart>
                 </ResponsiveContainer>
               </div>

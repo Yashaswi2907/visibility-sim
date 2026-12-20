@@ -1,8 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertTriangle, ArrowRight, Box, Check, CheckCircle2, ChevronDown, Clock, Droplets, ExternalLink, FileDown, Gauge, Info, Lightbulb,
-  Map as MapIcon, RefreshCw, Ruler, Save, Snowflake, Thermometer, Wind, X,
-} from "lucide-react";
+  Map as MapIcon, RefreshCw, Ruler, Save, Snowflake, Thermometer, Wind, X, Mountain } from "lucide-react";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { useAsync } from "../../hooks/useAsync";
 import { api, downloadExport } from "../../services/api";
@@ -13,6 +12,7 @@ import { DataTag } from "../user/simple";
 import Timeline from "../timeline/Timeline";
 import RouteMap, { LEVEL_COLOR, type ColourMode } from "./RouteMap";
 
+const TerrainMap3D = lazy(() => import("./TerrainMap3D"));
 const RoadScene = lazy(() => import("../scene3d/RoadScene"));
 
 export const LEVEL_TEXT: Record<Level, string> = { low: "Lower estimated winter risk", moderate: "Moderate estimated winter risk", high: "High estimated winter risk", critical: "Critical estimated winter risk" };
@@ -117,7 +117,7 @@ export default function RouteResults({ simId, onSaveTrip, onNew }: { simId: stri
   const [sel, setSel] = useState<number | null>(null);
   const [seg, setSeg] = useState<RouteSegment | null>(null);
   const [focus, setFocus] = useState<{ coords: [number, number][]; nonce: number } | null>(null);
-  const [view, setView] = useState<"map" | "3d">("map");
+  const [view, setView] = useState<"map" | "terrain" | "3d">("map");
   const [colour, setColour] = useState<ColourMode>("risk");
   const [why, setWhy] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -150,7 +150,7 @@ export default function RouteResults({ simId, onSaveTrip, onNew }: { simId: stri
           <div className="rounded-[14px] bg-white/10 border border-white/15 px-4 py-3 max-w-sm">
             <div className="text-[11px] uppercase tracking-wider text-white/60">Recommended</div>
             <div className="font-display text-xl">{rec.name} · {km(rec.distance_m)} · {hm(rec.duration_s)}</div>
-            <div className="text-sm" style={{ color: rec.overall_level === "low" ? "#7fe3f0" : LEVEL_COLOR[rec.overall_level!] }}>{LEVEL_TEXT[rec.overall_level!]}</div>
+            <div className="text-sm" style={{ color: rec.overall_level === "low" ? "#bfddf7" : LEVEL_COLOR[rec.overall_level!] }}>{LEVEL_TEXT[rec.overall_level!]}</div>
           </div>
         </div>
         <p className="relative mt-4 text-[15px] text-white/90 max-w-4xl">{a.explanation}</p>
@@ -169,7 +169,8 @@ export default function RouteResults({ simId, onSaveTrip, onNew }: { simId: stri
           <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-ink/10">
             <div className="flex bg-glacier/50 rounded-full p-1" role="tablist">
               <button role="tab" aria-selected={view === "map"} onClick={() => setView("map")} className={`h-8 px-3 rounded-full text-sm flex items-center gap-1.5 ${view === "map" ? "bg-forest text-white" : ""}`}><MapIcon className="size-4" />Map</button>
-              <button role="tab" aria-selected={view === "3d"} onClick={() => setView("3d")} disabled={!route.evaluated} className={`h-8 px-3 rounded-full text-sm flex items-center gap-1.5 ${view === "3d" ? "bg-forest text-white" : ""} disabled:opacity-40`}><Box className="size-4" />3D view</button>
+              <button role="tab" aria-selected={view === "terrain"} onClick={() => setView("terrain")} className={`h-8 px-3 rounded-full text-sm flex items-center gap-1.5 ${view === "terrain" ? "bg-forest text-white" : ""}`}><Mountain className="size-4" />3D map</button>
+              <button role="tab" aria-selected={view === "3d"} onClick={() => setView("3d")} disabled={!route.evaluated} className={`h-8 px-3 rounded-full text-sm flex items-center gap-1.5 ${view === "3d" ? "bg-forest text-white" : ""} disabled:opacity-40`}><Box className="size-4" />Fog simulation</button>
             </div>
             {view === "map" && (
               <div className="flex items-center gap-2 text-xs">
@@ -185,20 +186,28 @@ export default function RouteResults({ simId, onSaveTrip, onNew }: { simId: stri
               <>
                 <RouteMap className="absolute inset-0" routes={a.routes} selected={sel} recommended={a.recommended} onSelectRoute={setSel}
                   selectedSegment={seg?.id ?? null} onSelectSegment={setSeg} focus={focus} origin={a.origin} destination={a.destination} colour={colour} />
-                <div className="absolute top-3 left-14 z-[500] bg-white/95 text-[#172b3a] rounded-[10px] shadow-md px-3 py-2 text-[12px] space-y-1 pointer-events-none">
+                <div className="absolute top-3 left-14 z-[500] bg-white/95 text-[#102747] rounded-[10px] shadow-md px-3 py-2 text-[12px] space-y-1 pointer-events-none">
                   {(["low", "moderate", "high", "critical"] as Level[]).map((l) => <div key={l} className="flex items-center gap-2"><span className="w-5 h-1.5 rounded" style={{ background: LEVEL_COLOR[l] }} />{colour === "risk" ? { low: "Lower risk", moderate: "Moderate", high: "High", critical: "Critical" }[l] : { low: "≥ 1 km", moderate: "500 m – 1 km", high: "200 – 500 m", critical: "< 200 m" }[l]}</div>)}
-                  <div className="flex items-center gap-2 text-ink/55"><span className="w-5 h-1.5 rounded bg-[#6d8aa8]" />Other routes (tap to select)</div>
+                  <div className="flex items-center gap-2 text-ink/55"><span className="w-5 h-1.5 rounded bg-[#7f9cc4]" />Other routes (tap to select)</div>
                 </div>
                 <AnimatePresence>{seg && <SegmentPanel s={seg} weatherMode={a.weather_mode} onClose={() => setSeg(null)} />}</AnimatePresence>
               </>
-            ) : full.loading || !full.data ? <Loading label="Building the 3D view" /> : (
+            ) : view === "terrain" ? (
+              <>
+                <Suspense fallback={<Loading label="Loading the 3D map" />}>
+                  <TerrainMap3D className="absolute inset-0" routes={a.routes} selected={sel ?? a.recommended} recommended={a.recommended}
+                    origin={a.origin} destination={a.destination} onSelectSegment={setSeg} onSelectRoute={setSel} />
+                </Suspense>
+                <AnimatePresence>{seg && <SegmentPanel s={seg} weatherMode={a.weather_mode} onClose={() => setSeg(null)} />}</AnimatePresence>
+              </>
+            ) : full.loading || !full.data ? <Loading label="Building the fog simulation" /> : (
               <div className="absolute inset-0 bg-forest"><Suspense fallback={null}><RoadScene result={full.data.result} className="h-full w-full" variant="compact" /></Suspense></div>
             )}
           </div>
           {view === "3d" && full.data && (
             <div className="bg-forest text-white px-4 py-3">
               <Timeline times={full.data.result.times_h} />
-              <p className="text-[11px] text-white/60 mt-2">3D view of {route.name}, drawn from its real coordinates. The fog animation shows the model's estimated fog over time. Your departure is {a.departure_local.slice(11, 16)}.</p>
+              <p className="text-[12px] text-white/70 mt-2">Fog simulation of {route.name}: the road from its real coordinates with the model's estimated fog and risk over time (a model view, not a map). Your departure is {a.departure_local.slice(11, 16)}. Use "3D map" for the real terrain.</p>
             </div>
           )}
         </div>

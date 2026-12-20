@@ -38,7 +38,7 @@ export function PasswordInput(props: InputHTMLAttributes<HTMLInputElement>) {
 
 function Divider({ dark }: { dark?: boolean }) {
   return (
-    <div className={`flex items-center gap-3 my-5 text-[13px] ${dark ? "text-ivory/55" : "text-[#5b6b7a]"}`} aria-hidden>
+    <div className={`flex items-center gap-3 my-5 text-[13px] ${dark ? "text-ivory/55" : "text-[#4b5f7d]"}`} aria-hidden>
       <span className="h-px flex-1 bg-current opacity-30" />or<span className="h-px flex-1 bg-current opacity-30" />
     </div>
   );
@@ -75,7 +75,7 @@ function GoogleArea({ portal, dark, onDone }: { portal: Portal; dark?: boolean; 
   };
   if (link) {
     return (
-      <form onSubmit={confirmLink} className={`rounded-[10px] p-4 space-y-3 ${dark ? "bg-white/5 border border-ivory/15" : "bg-[#eef8f9] border border-[#c9e6e8]"}`}>
+      <form onSubmit={confirmLink} className={`rounded-[10px] p-4 space-y-3 ${dark ? "bg-white/5 border border-ivory/15" : "bg-[#edf6fa] border border-[#a9c8e9]"}`}>
         <div className="flex gap-2 items-start"><Link2 className="size-4 mt-0.5 shrink-0" />
           <p className="text-sm">An account for <strong>{link.email}</strong> already exists. Enter its password once to connect your Google account.
             Your role, trips and saved results stay as they are.</p></div>
@@ -102,30 +102,30 @@ function RouteIllustration() {
   return (
     <svg viewBox="0 0 420 300" className="w-full max-w-[460px]" role="img" aria-label="Illustration: two route alternatives, one passing through a fog band">
       <defs>
-        <linearGradient id="fogband" x1="0" x2="1"><stop offset="0" stopColor="#c7eef4" stopOpacity="0" /><stop offset=".5" stopColor="#c7eef4" stopOpacity=".55" /><stop offset="1" stopColor="#c7eef4" stopOpacity="0" /></linearGradient>
+        <linearGradient id="fogband" x1="0" x2="1"><stop offset="0" stopColor="#dcebf7" stopOpacity="0" /><stop offset=".5" stopColor="#dcebf7" stopOpacity=".55" /><stop offset="1" stopColor="#dcebf7" stopOpacity="0" /></linearGradient>
       </defs>
       {[0, 1, 2, 3, 4, 5].map((i) => (
         <path key={i} d={`M-10 ${70 + i * 38} C 90 ${40 + i * 40}, 170 ${110 + i * 30}, 260 ${70 + i * 36} S 400 ${60 + i * 42}, 440 ${80 + i * 34}`}
-          fill="none" stroke="#7fe3f0" strokeOpacity={0.13 + i * 0.02} strokeWidth="1" />
+          fill="none" stroke="#bfddf7" strokeOpacity={0.13 + i * 0.02} strokeWidth="1" />
       ))}
       <rect x="150" y="120" width="140" height="150" fill="url(#fogband)" transform="rotate(-18 220 195)" />
-      <path d="M60 250 C 110 220, 120 170, 170 160 S 250 175, 280 120 S 340 60, 360 50" fill="none" stroke="#6d8aa8" strokeWidth="5" strokeLinecap="round" strokeDasharray="1 0" />
+      <path d="M60 250 C 110 220, 120 170, 170 160 S 250 175, 280 120 S 340 60, 360 50" fill="none" stroke="#7f9cc4" strokeWidth="5" strokeLinecap="round" strokeDasharray="1 0" />
       <path d="M60 250 C 90 200, 70 130, 130 100 S 250 80, 290 70 S 340 55, 360 50" fill="none" stroke="#ffffff" strokeWidth="9" strokeLinecap="round" />
-      <path d="M60 250 C 90 200, 70 130, 130 100 S 250 80, 290 70 S 340 55, 360 50" fill="none" stroke="#12c8b8" strokeWidth="5" strokeLinecap="round" />
-      <circle cx="60" cy="250" r="11" fill="#0b1b2e" stroke="#ffffff" strokeWidth="3" /><text x="60" y="254.5" textAnchor="middle" fontSize="12" fontWeight="700" fill="#fff">A</text>
-      <circle cx="360" cy="50" r="11" fill="#ff7a2f" stroke="#ffffff" strokeWidth="3" /><text x="360" y="54.5" textAnchor="middle" fontSize="12" fontWeight="700" fill="#fff">B</text>
+      <path d="M60 250 C 90 200, 70 130, 130 100 S 250 80, 290 70 S 340 55, 360 50" fill="none" stroke="#397bc4" strokeWidth="5" strokeLinecap="round" />
+      <circle cx="60" cy="250" r="11" fill="#102747" stroke="#ffffff" strokeWidth="3" /><text x="60" y="254.5" textAnchor="middle" fontSize="12" fontWeight="700" fill="#fff">A</text>
+      <circle cx="360" cy="50" r="11" fill="#397bc4" stroke="#ffffff" strokeWidth="3" /><text x="360" y="54.5" textAnchor="middle" fontSize="12" fontWeight="700" fill="#fff">B</text>
       <g transform="translate(196 64)"><rect width="118" height="30" rx="6" fill="#ffffff" /><circle cx="14" cy="15" r="5" fill="#2fbf71" />
-        <text x="26" y="19.5" fontSize="12" fontWeight="600" fill="#0f1d2c">Lower est. risk</text></g>
-      <g transform="translate(206 198)"><rect width="112" height="30" rx="6" fill="#0b1b2e" stroke="#f07a2a" /><circle cx="14" cy="15" r="5" fill="#f07a2a" />
-        <text x="26" y="19.5" fontSize="12" fontWeight="600" fill="#eef7fb">Fog · 120 m vis.</text></g>
+        <text x="26" y="19.5" fontSize="12" fontWeight="600" fill="#102747">Lower est. risk</text></g>
+      <g transform="translate(206 198)"><rect width="112" height="30" rx="6" fill="#102747" stroke="#f07a2a" /><circle cx="14" cy="15" r="5" fill="#f07a2a" />
+        <text x="26" y="19.5" fontSize="12" fontWeight="600" fill="#f8fafd">Fog · 120 m vis.</text></g>
     </svg>
   );
 }
 
 function UserShell({ children, title, intro }: { children: React.ReactNode; title: string; intro: string }) {
   return (
-    <div className="min-h-screen grid lg:grid-cols-[1fr_minmax(420px,520px)] bg-paper">
-      <aside className="hidden lg:flex flex-col justify-between bg-forest text-ivory p-12 relative overflow-hidden">
+    <div className="min-h-screen grid lg:grid-cols-[1fr_minmax(420px,520px)] bg-winter">
+      <aside className="hidden lg:flex flex-col justify-between bg-forest topo-dark text-ivory p-12 relative overflow-hidden">
         <Logo dark />
         <div className="space-y-8">
           <RouteIllustration />
@@ -138,14 +138,39 @@ function UserShell({ children, title, intro }: { children: React.ReactNode; titl
         <p className="text-[13px] text-ivory/50 max-w-md">Risk and visibility are modelled estimates from weather data, not roadside sensor readings.</p>
       </aside>
       <main className="flex items-center justify-center p-6 sm:p-10">
-        <div className="w-full max-w-[400px] text-[#172b3a]">
+        <div className="w-full max-w-[400px] text-[#102747]">
           <div className="lg:hidden mb-8"><Logo /></div>
           <h1 className="font-display text-[34px] leading-tight">{title}</h1>
-          <p className="text-[15px] text-[#4a5d6c] mt-1 mb-7">{intro}</p>
+          <p className="text-[15px] text-[#3e5373] mt-1 mb-7">{intro}</p>
           {children}
         </div>
       </main>
     </div>
+  );
+}
+
+/** Honest password reset: the server reports that email delivery is not configured. */
+function ForgotPassword({ initialEmail }: { initialEmail: string }) {
+  const [open, setOpen] = useState(false);
+  const [email, setEmail] = useState(initialEmail);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [err, setErr] = useState<unknown>(null);
+  if (!open) return <button type="button" onClick={() => { setOpen(true); setEmail(initialEmail); }} className="text-sm font-medium text-[#2c64a3] hover:underline">Forgot password?</button>;
+  const submit = async (e: FormEvent) => {
+    e.preventDefault(); setBusy(true); setErr(null);
+    try { setMsg((await api.forgotPassword(email)).message); } catch (e2) { setErr(e2); } finally { setBusy(false); }
+  };
+  return (
+    <form onSubmit={submit} className="rounded-[10px] bg-[#edf6fa] border border-[#a9c8e9] p-4 space-y-3 text-[#102747]" aria-label="Reset password">
+      <p className="text-sm font-semibold">Reset your password</p>
+      {msg ? <p className="text-sm" role="status">{msg}</p> : (<>
+        <Field label="Email"><Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
+        {err !== null && <ErrorBox error={err} />}
+        <div className="flex gap-2"><Button type="submit" busy={busy} size="sm">Continue</Button>
+          <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(false)}>Cancel</Button></div>
+      </>)}
+    </form>
   );
 }
 
@@ -181,9 +206,10 @@ export function UserLogin() {
         {err !== null && <ErrorBox error={err} />}
         <Button type="submit" busy={busy} className="w-full h-11">Sign in with email</Button>
       </form>
+      <div className="mt-3"><ForgotPassword initialEmail={email} /></div>
       <div className="mt-7 text-sm flex flex-wrap gap-x-6 gap-y-2 justify-between">
-        <span>New here? <Link className="font-semibold text-[#0b7f77] underline underline-offset-4" to="/user/register">Create an account</Link></span>
-        <Link className="text-[#4a5d6c] hover:text-[#172b3a]" to="/admin/login">Administrator login</Link>
+        <span>New here? <Link className="font-semibold text-[#2c64a3] underline underline-offset-4" to="/user/register">Create an account</Link></span>
+        <Link className="text-[#3e5373] hover:text-[#102747]" to="/admin/login">Administrator login</Link>
       </div>
     </UserShell>
   );
@@ -191,6 +217,7 @@ export function UserLogin() {
 
 export function UserRegister() {
   const [form, setForm] = useState({ name: "", email: "", password: "", confirm: "" });
+  const [terms, setTerms] = useState(false);
   const [err, setErr] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
   const after = useAfterLogin();
@@ -199,10 +226,10 @@ export function UserRegister() {
   const mismatch = form.confirm && form.confirm !== form.password ? "Passwords do not match." : undefined;
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (pwIssue || mismatch) return;
+    if (pwIssue || mismatch || !terms) return;
     setBusy(true); setErr(null);
     try {
-      const r = await api.register({ name: form.name, email: form.email, password: form.password });
+      const r = await api.register({ name: form.name, email: form.email, password: form.password, accepted_terms: true });
       setCsrf(r.csrf_token);
       toast.success("Account created");
       await after("/user/dashboard", r.user);
@@ -218,11 +245,15 @@ export function UserRegister() {
         <Field label="Email"><Input type="email" required value={form.email} onChange={set("email")} autoComplete="email" /></Field>
         <Field label="Password" error={pwIssue}><PasswordInput required value={form.password} onChange={set("password")} autoComplete="new-password" aria-invalid={!!pwIssue} /></Field>
         <Field label="Confirm password" error={mismatch}><PasswordInput required value={form.confirm} onChange={set("confirm")} autoComplete="new-password" aria-invalid={!!mismatch} /></Field>
+        <label className="flex items-start gap-2.5 text-sm text-[#34496a]">
+          <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} className="mt-0.5 size-4" required />
+          <span>I accept the <Link to="/terms" className="underline underline-offset-2 text-[#2c64a3]">terms of use</Link> and understand that VisibilitySim gives model estimates, not guarantees of safe travel.</span>
+        </label>
         {err !== null && <ErrorBox error={err} />}
-        <Button type="submit" busy={busy} className="w-full h-11" disabled={!form.name || !form.email || !!pwIssue || !!mismatch || !form.confirm}>Create account</Button>
-        <p className="text-xs text-[#5b6b7a]">New accounts always have the standard user role.</p>
+        <Button type="submit" busy={busy} className="w-full h-11" disabled={!form.name || !form.email || !!pwIssue || !!mismatch || !form.confirm || !terms}>Create account</Button>
+        <p className="text-xs text-[#4b5f7d]">New accounts always have the standard user role.</p>
       </form>
-      <div className="mt-6 text-sm">Already registered? <Link className="font-semibold text-[#0b7f77] underline underline-offset-4" to="/user/login">Sign in</Link></div>
+      <div className="mt-6 text-sm">Already registered? <Link className="font-semibold text-[#2c64a3] underline underline-offset-4" to="/user/login">Sign in</Link></div>
     </UserShell>
   );
 }
@@ -244,14 +275,14 @@ export function AdminLogin() {
     } catch (e2) { setErr(e2); } finally { setBusy(false); }
   };
   return (
-    <div className="min-h-screen bg-[#0a1828] text-ivory flex items-center justify-center p-6" data-theme="dark">
+    <div className="min-h-screen bg-winter topo admin-light text-[#102747] flex items-center justify-center p-6">
       <div className="w-full max-w-md">
-        <div className="flex items-center justify-between mb-8"><Logo dark admin /><span className="text-[13px] text-brass flex items-center gap-1.5"><ShieldCheck className="size-4" />Restricted area</span></div>
-        <div className="border border-ivory/12 bg-forest rounded-[14px] p-7 shadow-[0_30px_80px_-40px_#000]">
+        <div className="flex items-center justify-between mb-8"><Logo /><span className="text-[13px] text-[#2c64a3] font-semibold flex items-center gap-1.5"><ShieldCheck className="size-4" />Restricted area</span></div>
+        <div className="frost rounded-[16px] p-7 shadow-[0_30px_80px_-40px_rgb(16_39_71/0.6)]">
           <h1 className="font-display text-[30px]">Administrator sign-in</h1>
-          <p className="text-sm text-ivory/65 mt-1 mb-6">Only existing administrator accounts can enter. Google sign-in never grants administrator access by itself.</p>
-          <GoogleArea portal="admin" dark onDone={async (r) => { toast.success("Administrator session started"); await after(r.redirect, r.user, r.csrf_token); }} />
-          <Divider dark />
+          <p className="text-sm text-[#3e5373] mt-1 mb-6">Only existing administrator accounts can enter. Google sign-in never grants administrator access by itself.</p>
+          <GoogleArea portal="admin" onDone={async (r) => { toast.success("Administrator session started"); await after(r.redirect, r.user, r.csrf_token); }} />
+          <Divider />
           <form onSubmit={submit} className="space-y-4" noValidate>
             <Field label="Admin email"><Input type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
             <Field label="Password"><PasswordInput autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
@@ -259,7 +290,7 @@ export function AdminLogin() {
             <Button type="submit" variant="admin" busy={busy} className="w-full h-11">Enter console</Button>
           </form>
         </div>
-        <p className="text-[13px] text-ivory/55 mt-5 flex justify-between">Every sign-in attempt is audited.<Link to="/user/login" className="underline underline-offset-4 hover:text-ivory">User login</Link></p>
+        <p className="text-[13px] text-[#3e5373] mt-5 flex justify-between">Every sign-in attempt is audited.<Link to="/user/login" className="underline underline-offset-4 hover:text-[#102747]">User login</Link></p>
       </div>
     </div>
   );

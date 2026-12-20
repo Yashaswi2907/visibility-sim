@@ -29,38 +29,69 @@ counts (routes, sections, weather points) and tips. Then you get:
 
 * all routes on a real map, with the recommended one highlighted and sections coloured by risk or visibility;
 * comparison cards, and a section panel (estimated visibility, fog, temperature, wind, why, trend);
-* a 3D view of the selected route;
+* a **3D terrain map**: the real routes draped over real elevation (Terrain Tiles on AWS Open Data) with
+  OpenStreetMap streets, tilt and rotate controls, and **Fly along** the route;
+* a **fog simulation** view: the model's fog and risk animated over time on the route (a model view, not a map);
 * "What should you do?" (at most 3 actions, each with *Why this matters*) and the sections to watch;
-* Start in Google Maps, Save trip, a PDF report, CSV and JSON.
+* Start in Google Maps, Save trip, a PDF report, CSV and JSON. Saved places (Home, Work…) fill the search with one tap.
 
 Details, score formula and honesty rules: [docs/route_analysis.md](docs/route_analysis.md).
 
-| Analysing | Results |
+| Home page | Overview |
 |---|---|
-| ![](docs/screenshots/62_route_waiting.png) | ![](docs/screenshots/61_route_results.png) |
-| **Actions and sections to watch** | **Admin: Model settings** |
-| ![](docs/screenshots/63_route_actions.png) | ![](docs/screenshots/64_admin_model.png) |
+| ![](docs/screenshots/7_01_hero.png) | ![](docs/screenshots/7_04_overview.png) |
+| **Results** | **My Journeys** |
+| ![](docs/screenshots/7_07_results.png) | ![](docs/screenshots/7_10_journeys.png) |
+| **Admin overview** | **Admin: Risk & Optimization** |
+| ![](docs/screenshots/7_15_admin_overview.png) | ![](docs/screenshots/7_19_risk.png) |
+
+## Design
+
+The whole app uses one winter identity:
+
+* **Colours:** Winter Sky `#BFDDF7`, Ice Mist `#EDF6FA`, Snow White `#F8FAFD`, Frost Blue `#A9C8E9`, Cobalt
+  `#397BC4` (actions) and Midnight Navy `#102747` (text and dark sections), with Periwinkle, Snowlight and
+  Coral as accents.
+* **Risk colours:** green, amber, orange and red, used only for risk information.
+* **Type and surfaces:** Bricolage Grotesque headings, Public Sans text with tabular numbers, frosted
+  navigation, topographic contour textures and visibility-ring motifs.
+* **Form fields:** explicit light and dark variants, so typed text, the caret and placeholders are always
+  readable. This includes autofill and dropdowns.
 
 ## Two portals
 
-**User Portal** (five sections): *Home · Find Safest Route · My Trips · Saved Results · My Account*.
-My Trips stores journeys you can re-check for a new departure. Saved Results lists route analyses,
-single-place checks and earlier runs. The single-place check ("Check one place") is still available
-from Home. There is no "Advanced tools" menu. The technical tools now live in the Admin Portal, and
-old user URLs redirect.
+**User Portal** (five sections): *Overview · Find Safest Route · My Journeys · Saved Places · Profile*.
+* **My Journeys** has two tabs: History (every route comparison and road check, with search, type filters
+  and PDF reports) and Saved journeys (journeys you re-check for a new departure time).
+* **Saved Places** lets you add, rename, move and delete Home, Work and other places. Each can start or end
+  a route search in one tap.
+* **Check road conditions around one place** stays available from Overview and My Journeys.
+* Old URLs (`/user/trips`, `/user/results` and others) redirect.
 
-**Admin Portal** (six sections): *Overview · Route & Simulation Management · Data Sources · Model
-Settings · AWS & System Status · User Management*.
-* **Route & Simulation Management:** all records, a route-analysis inspector (per-section inputs, map, failures), the 3D viewer, simulation lab, scenarios, greedy/MILP runs.
-* **Data Sources:** real-world data, road and weather explorers, request log, cache.
-* **Model Settings:** route ranking weights, forecast window, thresholds, risk weights, fog, visibility, limits and optimiser. Every change is validated and audited.
-* **AWS & System Status:** verified service status, monitoring and the audit log.
+**Admin Portal** (eight sections): *Overview · Users · Route & Simulation Activity · Road & Weather Data ·
+Risk & Optimization · Model Settings · AWS & System Health · Audit Logs*. Same winter theme, denser layout.
+* **Users:** search, roles, activation and, new, **reset password**. This issues a one-time temporary
+  password shown once to the admin; it is never logged.
+* **Route & Simulation Activity:** all jobs, the route-analysis inspector, activity charts, scenarios and
+  the synthetic simulation lab.
+* **Road & Weather Data:** live provider checks, the Google Maps and Google sign-in status, the request
+  log, the cache and the explorers.
+* **Risk & Optimization:** Greedy/MILP runs (baseline vs optimised exposure), the 3D digital twin, and the
+  risk, fog and optimizer models.
+* **Model Settings:** every change is validated and audited.
+* **AWS & System Health:** verified status and monitoring.
+* **Audit Logs:** filterable; never contains passwords or tokens.
 
-Old admin URLs redirect to the matching section.
+**Public home page:**
+* the hero "Winter roads are unpredictable. Your route shouldn't be." with a daylight 3D demonstration scene;
+* how it works, features, an interactive sample journey (labelled as illustrative), **Powered by AWS** with
+  the live deployment status (AWS connected / Local mode / Partially configured), technology, trust and
+  transparency, about, and a footer;
+* Terms and Privacy pages.
 
-**Public home page:** the hero with FIND YOUR SAFEST ROUTE and EXPLORE HOW IT WORKS, plus the
-interactive **Built with AWS** section and a `/aws` architecture page. Each service is labelled
-IMPLEMENTED or CONFIGURED from live checks (see [docs/aws_architecture.md](docs/aws_architecture.md)).
+**Sign-in:** email and password with a show/hide toggle, or Google. **Forgot password** is honest: the
+server has no email service, so it says so and points to an administrator reset instead of claiming an
+email was sent. Registration requires accepting the terms (stored with a timestamp).
 
 These screenshots come from a walkthrough with recorded OSRM responses and test weather (the
 sandbox has no internet and no Google Maps key), so the map is the labelled OpenStreetMap fallback
@@ -161,7 +192,7 @@ backend. Step-by-step instructions and the account-linking rules are in
 
 | Public | User Portal (`/user/*`) | Admin Portal (`/admin/*`) |
 |---|---|---|
-| Landing (hero, how it works, science, architecture, Built with AWS) · `/aws` · `/data-sources` | `dashboard` Home · `route` Find Safest Route · `trips` My Trips · `results` Saved Results · `profile` My Account · (`check`, `map`, `safety`: single-place check and its views) | `dashboard` · `simulations` · `data-sources` · `model-settings` · `system` · `users` · `profile` |
+| Landing (hero, how it works, features, sample journey, AWS, technology, trust, about) · `/aws` · `/data-sources` · `/terms` · `/privacy` | `dashboard` Overview · `route` Find Safest Route · `journeys` My Journeys · `places` Saved Places · `profile` Profile · (`check`, `map`, `safety`: single-place check and its views) | `dashboard` · `users` · `simulations` · `data-sources` · `risk` · `model-settings` · `system` · `audit` · `profile` |
 
 ## Architecture
 
@@ -232,8 +263,8 @@ separately).
 
 | Suite | Command | Result |
 |---|---|---|
-| Backend: engine, optimiser, auth/RBAC, all APIs, exports, AWS storage via moto, real-world geodesy, regions, OSM graph, Open-Meteo parsing, provider fallbacks/rate limit/cache, real-world engine and API (on recorded real responses), simple check flow, plain summaries, trips, user PDF, platform status, admin model info | `cd backend && pytest` | **119 passed** (Python 3.13 and 3.12), incl. 18 Google sign-in tests that run the real `google-auth` verification on test-signed tokens (wrong audience, expired, unverified email, bad issuer, bad signature, admin refusal, password-confirmed linking, no duplicates, CSRF/logout, audit without tokens), and route finder on real recorded OSRM responses: ranking, a fog band flipping the recommendation, single-route note, unevaluated routes never recommended, API/PDF/CSV/trips |
-| Frontend: the above plus map layers, Google Maps failure state, simple components, user navigation, AWS showcase | `cd frontend && npm test` | **43 passed** (incl. Google button flows with a stubbed Google script: sign-in, link step, admin refusal, not-configured; password visibility; route results, analysis progress, place suggestions, five-item user nav) |
+| Backend: engine, optimiser, auth/RBAC, all APIs, exports, AWS storage via moto, real-world geodesy, regions, OSM graph, Open-Meteo parsing, provider fallbacks/rate limit/cache, real-world engine and API (on recorded real responses), simple check flow, plain summaries, trips, user PDF, platform status, admin model info | `cd backend && pytest` | **125 passed** (Python 3.13 and 3.12), incl. 18 Google sign-in tests that run the real `google-auth` verification on test-signed tokens (wrong audience, expired, unverified email, bad issuer, bad signature, admin refusal, password-confirmed linking, no duplicates, CSRF/logout, audit without tokens), and route finder on real recorded OSRM responses: ranking, a fog band flipping the recommendation, single-route note, unevaluated routes never recommended, API/PDF/CSV/trips |
+| Frontend: the above plus map layers, Google Maps failure state, simple components, user navigation, AWS showcase | `cd frontend && npm test` | **45 passed** (incl. saved places, Google button flows with a stubbed Google script: sign-in, link step, admin refusal, not-configured; password visibility; route results, analysis progress, place suggestions, five-item user nav) |
 | Type check + production build | `npm run build` | passes |
 | Browser walkthrough (headless Chrome, real backend) | Demo A and B flows | completed with **0 console errors**; PDF downloaded; USER blocked from `/admin`, ADMIN from `/user` |
 | Real-world browser walkthrough (headless Chrome, backend serving recorded provider responses) | search → region → OSM roads → historical weather → run → 3D/split → hazards → history → admin data page | completed with **0 page errors** |

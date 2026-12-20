@@ -473,3 +473,5 @@ export interface RouteProgress {
   detail: { routes_found?: number; segments?: number; weather_points?: number; segments_evaluated?: number; routes_evaluated?: number;
     route_km?: number[]; message?: string; recommended?: string; elevation?: string; weather_source?: string; done?: boolean };
 }
+
+export interface SavedPlace { id: string; label: string; name: string; lat: number; lon: number; created_at: string; updated_at: string }

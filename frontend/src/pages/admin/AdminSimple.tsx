@@ -9,9 +9,9 @@ import { api } from "../../services/api";
 import type { RouteAnalysis } from "../../types/api";
 import { fmtDate } from "../../utils/risk";
 import { AdminSimulations } from "./AdminCore";
-import { AdminAudit, AdminConfig, AdminOptimization, AdminScenarios } from "./AdminOps";
+import { AdminAnalytics, AdminAudit, AdminConfig, AdminOptimization, AdminScenarios } from "./AdminOps";
 import AdminRealWorld from "./AdminRealWorld";
-import { Admin3D, AdminAws, AdminRoadNetwork, AdminSimulationLab, AdminWeather, ConfigSection } from "./AdminTech";
+import { Admin3D, AdminAws, AdminFogModel, AdminMonitoring, AdminOptimizationEngine, AdminRiskModel, AdminRoadNetwork, AdminSimulationLab, AdminWeather, ConfigSection } from "./AdminTech";
 
 const RouteMap = lazy(() => import("../../components/route/RouteMap"));
 
@@ -53,7 +53,7 @@ function RouteInspector() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap gap-3 items-center">
-        <select aria-label="Route analysis" value={id ?? ""} onChange={(e) => setId(e.target.value)} className="field-dark h-10 px-2 text-sm max-w-xl">
+        <select aria-label="Route analysis" value={id ?? ""} onChange={(e) => setId(e.target.value)} className="field-auto h-10 px-2 text-sm max-w-xl">
           {list.data?.items.filter((s) => s.status === "COMPLETED").map((s) => <option key={s.id} value={s.id}>{s.scenario_name} · {fmtDate(s.created_at)} · {s.id}</option>)}
         </select>
         {!list.data?.items.length && <span className="text-sm text-ivory/55">No route analyses yet.</span>}
@@ -97,20 +97,40 @@ function RouteInspector() {
   );
 }
 
-type SimTab = "records" | "routes" | "viewer" | "lab" | "scenarios" | "optimization";
+type SimTab = "records" | "routes" | "activity" | "scenarios" | "lab";
+type RiskTab = "optimization" | "twin" | "risk" | "fog" | "solver";
+/** 3 · Route & Simulation Activity: what ran, for whom, how it went. */
 export function AdminRouteSim() {
   const [p, setP] = useSearchParams();
   const tab = (p.get("tab") as SimTab) || "records";
   return (
     <div className="max-w-7xl">
-      <PageHeader kicker="Route & simulation management" title="Every analysis, its inputs and its results" sub="Route analyses, place checks and synthetic runs. Inspect segments and weather inputs, replay in 3D, or run the full technical simulation lab." />
-      <Tabs value={tab} onChange={(t) => setP({ tab: t })} items={[["records", "All records"], ["routes", "Route analyses"], ["viewer", "3D viewer"], ["lab", "Simulation lab"], ["scenarios", "Scenarios"], ["optimization", "Greedy / MILP runs"]]} />
+      <PageHeader kicker="Route & simulation activity" title="Every analysis, who ran it and how it went"
+        sub="Route analyses, place checks and synthetic runs: status, timing, results and errors. Open a route analysis to see its segments and weather inputs." />
+      <Tabs value={tab} onChange={(t) => setP({ tab: t })} items={[["records", "All jobs"], ["routes", "Route analyses"], ["activity", "Activity over time"], ["scenarios", "Scenarios"], ["lab", "Simulation lab"]]} />
       {tab === "records" && <AdminSimulations />}
       {tab === "routes" && <RouteInspector />}
-      {tab === "viewer" && <Admin3D />}
-      {tab === "lab" && <AdminSimulationLab />}
+      {tab === "activity" && <AdminAnalytics />}
       {tab === "scenarios" && <AdminScenarios />}
+      {tab === "lab" && <AdminSimulationLab />}
+    </div>
+  );
+}
+
+/** 5 · Risk & Optimization: model outputs, digital twin, Greedy/MILP results. */
+export function AdminRiskOptimization() {
+  const [p, setP] = useSearchParams();
+  const tab = (p.get("tab") as RiskTab) || "optimization";
+  return (
+    <div className="max-w-7xl">
+      <PageHeader kicker="Risk & optimization" title="Fog, visibility, risk and resource planning"
+        sub="Inspect the risk engine's outputs on a 3D digital twin, and compare baseline exposure with Greedy and MILP intervention plans." />
+      <Tabs value={tab} onChange={(t) => setP({ tab: t })} items={[["optimization", "Greedy / MILP runs"], ["twin", "3D digital twin"], ["risk", "Risk model"], ["fog", "Fog & visibility model"], ["solver", "Optimizer"]]} />
       {tab === "optimization" && <AdminOptimization />}
+      {tab === "twin" && <Admin3D />}
+      {tab === "risk" && <AdminRiskModel />}
+      {tab === "fog" && <AdminFogModel />}
+      {tab === "solver" && <AdminOptimizationEngine />}
     </div>
   );
 }
@@ -173,11 +193,23 @@ export function AdminModelSettings() {
 }
 
 // ------------------------------------------------------------------ AWS & system status
+/** 7 · AWS & System Health */
 export function AdminSystem() {
   return (
     <div className="max-w-6xl space-y-5">
       <AdminAws />
-      <Collapsible title="Audit log" sub="Logins, configuration changes, analyses and admin actions"><AdminAudit /></Collapsible>
+      <Collapsible title="Monitoring" sub="Job throughput, failures and runtime from the database"><AdminMonitoring /></Collapsible>
+    </div>
+  );
+}
+
+/** 8 · Audit Logs */
+export function AdminAuditLogs() {
+  return (
+    <div className="max-w-7xl">
+      <PageHeader kicker="Audit logs" title="Who did what, and when"
+        sub="Sign-ins (password and Google), registrations, role and status changes, password resets, configuration changes and simulation actions. Passwords, tokens and secrets are never logged." />
+      <AdminAudit />
     </div>
   );
 }

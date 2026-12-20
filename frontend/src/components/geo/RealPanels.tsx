@@ -84,8 +84,8 @@ export function WeatherPanel({ data, title }: { data: WeatherDatasetResponse; ti
             <YAxis yAxisId="rh" orientation="right" domain={[0, 100]} tick={{ fontSize: 9 }} width={28} />
             <Tooltip /><Legend wrapperStyle={{ fontSize: 10 }} />
             <Line yAxisId="t" dataKey="T" name="T °C" stroke="#c56d43" dot={false} isAnimationActive={false} connectNulls={false} />
-            <Line yAxisId="t" dataKey="Td" name="Td °C" stroke="#0fb8a9" dot={false} isAnimationActive={false} />
-            <Line yAxisId="rh" dataKey="RH" name="RH %" stroke="#14283f" strokeDasharray="3 2" dot={false} isAnimationActive={false} />
+            <Line yAxisId="t" dataKey="Td" name="Td °C" stroke="#397bc4" dot={false} isAnimationActive={false} />
+            <Line yAxisId="rh" dataKey="RH" name="RH %" stroke="#1a3459" strokeDasharray="3 2" dot={false} isAnimationActive={false} />
           </LineChart>
         </ResponsiveContainer>
       </div>
@@ -188,7 +188,7 @@ export function RealSegmentInspector({ result, opt, onClose }: { result: Simulat
             <ReferenceLine x={series[k]?.t} stroke="#c56d43" />
             <ReferenceLine y={result.thresholds.high} stroke="#c56d43" strokeDasharray="3 3" />
             <Line dataKey="risk" name="modelled risk" stroke="#752e32" dot={false} isAnimationActive={false} />
-            {opt?.residual_risk && <Line dataKey="residual" name="after interventions" stroke="#39d0c4" strokeDasharray="4 2" dot={false} isAnimationActive={false} />}
+            {opt?.residual_risk && <Line dataKey="residual" name="after interventions" stroke="#a7b8e8" strokeDasharray="4 2" dot={false} isAnimationActive={false} />}
           </LineChart>
         </ResponsiveContainer>
       </div>

@@ -45,7 +45,7 @@ function realResult(): SimulationResult {
 describe("map layer helpers", () => {
   it("colours visibility bands and uses only result values", () => {
     expect(visColor(50)).toBe("#752e32");
-    expect(visColor(6000)).toBe("#0fb8a9");
+    expect(visColor(6000)).toBe("#397bc4");
     const r = result();
     expect(segmentStyle(r, 0, 0, "risk").value).toBe(60);
     expect(segmentStyle(r, 1, 0, "predicted").value).toBe(55);

@@ -11,8 +11,8 @@ const VARIANTS: Record<Variant, string> = {
   secondary: "bg-transparent text-current border border-current/25 hover:border-current/60",
   ghost: "bg-transparent text-current hover:bg-current/5 border border-transparent",
   danger: "bg-oxblood text-ivory hover:bg-[#8a3539] border border-oxblood",
-  signal: "bg-burnt text-white hover:bg-[#ec6a22] border border-burnt font-semibold",
-  admin: "bg-brass text-forest hover:bg-[#5fdcd2] border border-brass font-semibold",
+  signal: "bg-burnt text-white hover:bg-[#2f69aa] border border-burnt font-semibold",
+  admin: "bg-brass text-forest hover:bg-[#bfcbf0] border border-brass font-semibold",
 };
 
 export function Button({ variant = "primary", busy, className = "", children, size = "md", ...rest }:
@@ -67,7 +67,7 @@ const STATUS_STYLE: Record<string, string> = {
   success: "text-sage border-sage/50", failure: "text-vermilion border-vermilion/60", rate_limited: "text-brass border-brass/60",
 };
 export function StatusPill({ status }: { status: string }) {
-  return <span className={`inline-block border rounded-[2px] px-1.5 py-px font-mono text-[11px] uppercase tracking-wider ${STATUS_STYLE[status] ?? "border-current/30"}`}>{status.replaceAll("_", " ")}</span>;
+  return <span className={`inline-block border rounded-full px-2 py-px font-semibold text-[11px] uppercase tracking-wide ${STATUS_STYLE[status] ?? "border-current/30"}`}>{status.replaceAll("_", " ")}</span>;
 }
 
 export function Tip({ text }: { text: string }) {

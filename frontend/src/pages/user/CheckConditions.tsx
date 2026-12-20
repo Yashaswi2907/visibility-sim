@@ -66,7 +66,7 @@ function Progress({ status, startedAt, error, onRetry }: { status: string; start
   return (
     <div className="relative overflow-hidden rounded-[22px] bg-night text-white min-h-[460px]">
       <Suspense fallback={null}><WinterScene className="absolute inset-0 opacity-80" dense /></Suspense>
-      <div className="absolute inset-0 bg-gradient-to-r from-[#0b1b2e]/95 via-[#0b1b2e]/70 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-r from-[#102747]/95 via-[#102747]/70 to-transparent" />
       <div className="relative p-6 md:p-10 max-w-xl">
         <h2 className="font-display text-3xl">{failed ? "The check could not be completed" : "Checking road conditions…"}</h2>
         <p className="text-white/70 mt-1">Loading real roads and weather, then estimating fog and visibility.</p>
