@@ -1,0 +1,13 @@
+# Local mode in one container. Put VISIM_JWT_SECRET (and optional demo credentials) in an untracked .env file.
+services:
+  visibilitysim:
+    build: { context: ., dockerfile: Dockerfile.local }
+    ports: ["8000:8000"]
+    env_file: [.env]
+    environment:
+      VISIM_MODE: local
+      VISIM_DATA_DIR: /data
+      VISIM_CORS_ORIGINS: http://localhost:8000
+    volumes: ["visim-data:/data"]
+volumes:
+  visim-data:

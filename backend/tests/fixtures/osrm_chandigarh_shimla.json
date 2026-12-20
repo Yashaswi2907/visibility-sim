@@ -1,0 +1,39 @@
+{
+ "code": "Ok",
+ "routes": [
+  {
+   "legs": [
+    {
+     "steps": [],
+     "weight": 6463.9,
+     "summary": "",
+     "duration": 6463.9,
+     "distance": 122418.7
+    }
+   ],
+   "weight_name": "routability",
+   "geometry": "crqzDg~rsMel@kgAr`DuyCxf@y~A_Zu{Al`@glDgwF}|D{hDyUu~A{q@iqAzDugCqx@idB{dCrY{kG{{Aud@iKap@ktCfs@nMyv@adBhb@l[sw@gpAvIbU_bAgg@}MhoAw`DuWqMdb@}}@yIweApaCcrEafAp]{w@pkAmM_n@ayAbMab@_w@uWz}@qo@sv@i]m|Dko@kc@qzBznA_Kh~@uT}Sqp@zr@gcAqi@}|@jbAeGtz@anAnUed@mkAceA_Ae^}i@k]`ZsQsdBevBggBolBtb@ei@}w@w|BpG}^y`@eCqiB{h@g^tc@}iD|hA|vAy_Ac@gO|b@",
+   "weight": 6463.9,
+   "duration": 6463.9,
+   "distance": 122418.7
+  }
+ ],
+ "waypoints": [
+  {
+   "location": [
+    76.779395,
+    30.733297
+   ],
+   "name": "Junction 27",
+   "distance": 0.58
+  },
+  {
+   "location": [
+    77.173427,
+    31.104911
+   ],
+   "name": "The Ridge",
+   "distance": 12.57
+  }
+ ]
+}

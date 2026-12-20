@@ -1,0 +1,14 @@
+.env
+*.env.local
+__pycache__/
+*.pyc
+.pytest_cache/
+backend/var/
+.venv/
+node_modules/
+frontend/dist/
+.aws-sam/
+samconfig.local.toml
+.env.local
+.env.*.local
+.DS_Store

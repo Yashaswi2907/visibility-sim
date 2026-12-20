@@ -1,0 +1,55 @@
+{
+ "code": "Ok",
+ "routes": [
+  {
+   "legs": [
+    {
+     "steps": [],
+     "weight": 21053.9,
+     "summary": "",
+     "duration": 17779.3,
+     "distance": 385536.9
+    }
+   ],
+   "weight_name": "routability",
+   "geometry": "atsmDyyfvMwgBqeKmiJlkB_sNsjDwbHln@wxJjtCseBriDcwCf}HtG~pLww{A~_Yiom@}s@qdNaqDqhAlqCmqj@rcO{|o@t~FejLwgR{m^mtLy~Jrd@eyPbvN_lDg}@wnDzsB{`Bt}GquGoVmqAxsBgxVmgIidB{dCrY{kGkhK{bBx}D{{QcbH|pAg~BmxGggLbxGuqHekHmtGuKih@quI|hA|vAapAxa@",
+   "weight": 21053.9,
+   "duration": 17779.3,
+   "distance": 385536.9
+  },
+  {
+   "legs": [
+    {
+     "steps": [],
+     "weight": 22659.6,
+     "summary": "",
+     "duration": 19385,
+     "distance": 401227.4
+    }
+   ],
+   "weight_name": "routability",
+   "geometry": "atsmDyyfvMwgBqeKmiJlkB_sNsjDwbHln@wxJjtCseBriDcwCf}HtG~pLww{A~_Yiom@}s@qlImiD}lMpi[wxFbzZs_LfaNe_e@w|@muYs{Ioje@mwDgsC_mHe`a@slKuwL~cDmlB_iFoqLmyGypNucCenDqeNk`HqLz~Da{QecHbpAg~BmxGggLbxGuqHekHmtGuKih@quI|hA|vAapAxa@",
+   "weight": 22659.6,
+   "duration": 19385,
+   "distance": 401227.4
+  }
+ ],
+ "waypoints": [
+  {
+   "location": [
+    77.208773,
+    28.613927
+   ],
+   "name": "Kartavya Path",
+   "distance": 22.3987787
+  },
+  {
+   "location": [
+    77.173427,
+    31.104911
+   ],
+   "name": "The Ridge",
+   "distance": 12.57330372
+  }
+ ]
+}

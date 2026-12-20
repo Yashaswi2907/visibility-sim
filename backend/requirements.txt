@@ -1,0 +1,16 @@
+# Runtime (pinned to the versions the test suite was run against)
+fastapi==0.168.3
+uvicorn==0.54.0
+pydantic==2.13.5
+email-validator==2.4.0
+numpy==2.5.3
+scipy==1.18.1
+networkx==3.7
+PyJWT==2.15.0
+argon2-cffi==25.1.0
+reportlab==5.0.1
+mangum==0.22.0
+boto3==1.45.3
+httpx>=0.27,<1
+google-auth==2.63.7          # Google ID-token verification (Google Identity Services)
+requests>=2.31,<3       # transport used by google-auth to fetch Google's public keys

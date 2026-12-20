@@ -1,0 +1,32 @@
+{
+  "name": "Moving Fog Front",
+  "description": "A fog bank starts on the western edge and is carried east by a steady wind; downwind roads become hazardous later, then the fog thins as the air warms.",
+  "params": {
+    "base_temp_c": 2.0,
+    "temp_diurnal_amp_c": 1.0,
+    "temp_trend_c_per_h": 0.25,
+    "base_rh_pct": 93,
+    "rh_trend_pct_per_h": -0.5,
+    "wind_speed_ms": 3.0,
+    "wind_dir_deg": 270,
+    "wind_variability": 0.15,
+    "initial_fog": 0.95,
+    "initial_fog_center": [
+      0.0,
+      0.5
+    ],
+    "initial_fog_radius": 0.2,
+    "formation_strength": 0.35,
+    "dissipation_rate": 0.06,
+    "diffusion_coeff": 0.15,
+    "advection_coupling": 0.05,
+    "rh_threshold_pct": 90,
+    "tau_c": 1.0,
+    "network_size": 16,
+    "elevation_variation_m": 80,
+    "road_wetness_base": 0.35
+  },
+  "id": "moving-fog-front",
+  "duration_h": 8,
+  "time_step_min": 10
+}

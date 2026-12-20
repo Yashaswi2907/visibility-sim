@@ -1,0 +1,166 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: VisibilitySim - API Lambda + async simulation worker Lambda, DynamoDB, S3, CloudWatch.
+
+Parameters:
+  JwtSecretParameterName:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /visibilitysim/jwt-secret
+    NoEcho: true
+    Description: SSM parameter (String) holding a >= 32 char random JWT secret. Create it before deploying.
+  AllowedOrigin:
+    Type: String
+    Default: http://localhost:5173
+    Description: Frontend origin allowed by CORS (your deployed frontend URL).
+  LogRetentionDays:
+    Type: Number
+    Default: 14
+  GoogleClientId:
+    Type: String
+    Default: ""
+    Description: Optional Google Identity Services OAuth web client ID (public value) to enable "Continue with Google".
+  ContactEmail:
+    Type: String
+    Default: ""
+    Description: Contact address sent in the User-Agent to OpenStreetMap / Open-Meteo (their usage policies ask for one).
+
+Globals:
+  Function:
+    Architectures: [x86_64]
+    MemorySize: 1024
+    Environment:
+      Variables:
+        VISIM_MODE: aws
+        VISIM_DYNAMODB_TABLE: !Ref Table
+        VISIM_S3_BUCKET: !Ref ResultsBucket
+        VISIM_LOG_GROUP: !Sub /aws/lambda/${AWS::StackName}-worker
+        VISIM_JWT_SECRET: !Ref JwtSecretParameterName
+        VISIM_CORS_ORIGINS: !Ref AllowedOrigin
+        VISIM_COOKIE_SECURE: "true"
+        VISIM_COOKIE_SAMESITE: none        # SPA and API on different origins
+        VISIM_SCENARIOS_DIR: /var/task/data/scenarios
+        VISIM_CONTACT_EMAIL: !Ref ContactEmail
+        VISIM_GOOGLE_CLIENT_ID: !Ref GoogleClientId
+
+Resources:
+  Table:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub ${AWS::StackName}-table
+      BillingMode: PAY_PER_REQUEST
+      PointInTimeRecoverySpecification: { PointInTimeRecoveryEnabled: true }
+      SSESpecification: { SSEEnabled: true }
+      AttributeDefinitions:
+        - { AttributeName: pk, AttributeType: S }
+        - { AttributeName: sk, AttributeType: S }
+        - { AttributeName: gsi1pk, AttributeType: S }
+        - { AttributeName: gsi1sk, AttributeType: S }
+        - { AttributeName: gsi2pk, AttributeType: S }
+        - { AttributeName: gsi2sk, AttributeType: S }
+      KeySchema:
+        - { AttributeName: pk, KeyType: HASH }
+        - { AttributeName: sk, KeyType: RANGE }
+      GlobalSecondaryIndexes:
+        - IndexName: gsi1
+          KeySchema: [{ AttributeName: gsi1pk, KeyType: HASH }, { AttributeName: gsi1sk, KeyType: RANGE }]
+          Projection: { ProjectionType: ALL }
+        - IndexName: gsi2
+          KeySchema: [{ AttributeName: gsi2pk, KeyType: HASH }, { AttributeName: gsi2sk, KeyType: RANGE }]
+          Projection: { ProjectionType: ALL }
+
+  ResultsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration: [{ ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 } }]
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules: [{ Id: expire-old-results, Status: Enabled, ExpirationInDays: 30 }]
+
+  WorkerLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${AWS::StackName}-worker
+      RetentionInDays: !Ref LogRetentionDays
+
+  ApiLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${AWS::StackName}-api
+      RetentionInDays: !Ref LogRetentionDays
+
+  WorkerFunction:
+    Type: AWS::Serverless::Function
+    DependsOn: WorkerLogGroup
+    Properties:
+      FunctionName: !Sub ${AWS::StackName}-worker
+      PackageType: Image
+      ImageConfig: { Command: ["src.worker.handler"] }
+      Timeout: 300
+      ReservedConcurrentExecutions: 5          # cost guard: caps parallel simulations
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref Table }
+        - S3CrudPolicy: { BucketName: !Ref ResultsBucket }
+    Metadata:
+      DockerContext: ..
+      Dockerfile: backend/Dockerfile
+      DockerTag: worker
+
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    DependsOn: ApiLogGroup
+    Properties:
+      FunctionName: !Sub ${AWS::StackName}-api
+      PackageType: Image
+      ImageConfig: { Command: ["src.main.handler"] }
+      Timeout: 29
+      Environment:
+        Variables:
+          VISIM_WORKER_FUNCTION: !Ref WorkerFunction
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref Table }
+        - S3CrudPolicy: { BucketName: !Ref ResultsBucket }
+        - LambdaInvokePolicy: { FunctionName: !Ref WorkerFunction }
+        - Statement:
+            - Effect: Allow
+              Action: [lambda:GetFunctionConfiguration]
+              Resource: !GetAtt WorkerFunction.Arn
+            - Effect: Allow
+              Action: [logs:DescribeLogGroups]
+              Resource: "*"                    # DescribeLogGroups does not support resource-level scoping
+      Events:
+        Api:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Path: "/{proxy+}", Method: ANY }
+    Metadata:
+      DockerContext: ..
+      Dockerfile: backend/Dockerfile
+      DockerTag: api
+
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: [!Ref AllowedOrigin]
+        AllowCredentials: true
+        AllowHeaders: [content-type, x-visim-csrf, authorization]
+        AllowMethods: [GET, POST, PATCH, DELETE, OPTIONS]
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 50
+        ThrottlingRateLimit: 20
+
+Outputs:
+  ApiUrl:
+    Value: !Sub https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com
+  TableName:
+    Value: !Ref Table
+  BucketName:
+    Value: !Ref ResultsBucket
+  WorkerFunctionName:
+    Value: !Ref WorkerFunction
+  WorkerLogGroup:
+    Value: !Ref WorkerLogGroup

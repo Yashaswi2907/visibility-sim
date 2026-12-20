@@ -1,0 +1,30 @@
+{
+  "name": "Dense Winter Fog",
+  "description": "Saturated air, temperature at the dew point and near-calm wind. Fog forms widely and persists.",
+  "params": {
+    "base_temp_c": 0.5,
+    "temp_diurnal_amp_c": 1.0,
+    "base_rh_pct": 97,
+    "rh_trend_pct_per_h": 0.2,
+    "wind_speed_ms": 0.8,
+    "wind_dir_deg": 200,
+    "wind_variability": 0.15,
+    "initial_fog": 0.45,
+    "initial_fog_center": [
+      0.5,
+      0.45
+    ],
+    "initial_fog_radius": 0.6,
+    "formation_strength": 0.9,
+    "dissipation_rate": 0.08,
+    "diffusion_coeff": 0.5,
+    "rh_threshold_pct": 88,
+    "tau_c": 1.5,
+    "network_size": 16,
+    "elevation_variation_m": 60,
+    "road_wetness_base": 0.45
+  },
+  "id": "dense-winter-fog",
+  "duration_h": 8,
+  "time_step_min": 10
+}

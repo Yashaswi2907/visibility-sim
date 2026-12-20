@@ -1,0 +1,156 @@
+@import "leaflet/dist/leaflet.css";
+@import "tailwindcss";
+
+@theme {
+  /* Public Sans: a civic, wayfinding-style text face. Bricolage Grotesque: characterful display. */
+  --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  /* winter-travel identity: midnight navy, glacier cyan, electric turquoise, sunrise orange, snow white */
+  --color-forest: #0b1b2e;      /* midnight navy (was evergreen) */
+  --color-graphite: #14283f;
+  --color-graphite-2: #1c3452;
+  --color-ivory: #eef7fb;       /* snow white on dark */
+  --color-paper: #f5fafc;       /* page background */
+  --color-stone: #93a4b4;
+  --color-ink: #0f1d2c;         /* deep charcoal-navy text */
+
+  /* environmental */
+  --color-mint: #7fe3f0;        /* glacier cyan */
+  --color-glacier: #c7eef4;
+  --color-sage: #0fb8a9;        /* electric turquoise */
+  --color-turquoise: #12c8b8;
+  --color-coral: #ff6b6b;
+  --color-sunrise: #ff8a3d;
+
+  /* hazard / accent */
+  --color-burnt: #ff7a2f;       /* sunrise orange: primary action */
+  --color-vermilion: #d84d3e;
+  --color-oxblood: #752e32;
+  --color-brass: #39d0c4;       /* admin accent: turquoise */
+  --color-amber: #d9b85c;
+
+  /* risk scale (semantic) */
+  --color-risk-low: #8fc3a5;
+  --color-risk-moderate: #d9b85c;
+  --color-risk-high: #c56d43;
+  --color-risk-critical: #d84d3e;
+}
+
+html, body, #root { height: 100%; }
+body {
+  @apply bg-paper text-ink font-sans antialiased;
+  font-feature-settings: "ss01", "cv11";
+}
+
+.font-display { letter-spacing: -0.025em; font-variation-settings: "opsz" 48, "wdth" 92; font-weight: 640; }
+h1.font-display, .font-display.display-xl { font-variation-settings: "opsz" 96, "wdth" 88; font-weight: 700; }
+
+/* cartographic hairline grid used behind editorial sections */
+.carto-grid {
+  background-image:
+    linear-gradient(to right, rgb(11 27 46 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(11 27 46 / 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+.carto-grid-dark {
+  background-image:
+    linear-gradient(to right, rgb(127 227 240 / 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(127 227 240 / 0.06) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* small section/field label: sentence case, not shouty mono caps */
+@utility label-caps {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+/* technical metadata only (ids, coordinates, raw values) */
+@utility label-tech {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* focus ring that works on light and dark */
+:focus-visible { outline: 2px solid #12c8b8; outline-offset: 2px; }
+/* the bare input inside a composite .field shows focus on the wrapper instead */
+.field input:focus-visible { outline: none; }
+
+input[type="range"], input[type="checkbox"], input[type="radio"] { accent-color: #0f9f94; }
+
+/* ---------------------------------------------------------------------------------
+   Form fields. Two explicit variants so text never inherits an unsuitable colour.
+   .field       light surfaces (user portal, auth, modals)
+   .field-dark  dark surfaces (admin console)
+   Components inside [data-theme="dark"] get the dark variant automatically.
+   --------------------------------------------------------------------------------- */
+.field {
+  background-color: #ffffff;
+  color: #172b3a;
+  caret-color: #172b3a;
+  border: 1px solid #b9c7d2;
+  border-radius: 8px;
+}
+.field::placeholder { color: #718096; opacity: 1; }
+.field:hover { border-color: #8fa3b3; }
+.field:focus, .field:focus-within { border-color: #0f9f94; box-shadow: 0 0 0 3px rgb(18 200 184 / 0.22); outline: none; }
+.field:disabled { background-color: #eef2f5; color: #5b6b7a; border-color: #d4dde4; cursor: not-allowed; }
+.field[aria-invalid="true"] { border-color: #d84d3e; }
+.field::selection, .field *::selection { background: #bfeff0; color: #0f1d2c; }
+.field option { color: #172b3a; background: #ffffff; }
+
+.field-dark, [data-theme="dark"] .field-auto {
+  background-color: #12263b;
+  color: #eef7fb;
+  caret-color: #7fe3f0;
+  border: 1px solid #36506b;
+  border-radius: 6px;
+}
+.field-dark::placeholder, [data-theme="dark"] .field-auto::placeholder { color: #8ea3b6; opacity: 1; }
+.field-dark:focus, [data-theme="dark"] .field-auto:focus { border-color: #39d0c4; box-shadow: 0 0 0 3px rgb(57 208 196 / 0.25); outline: none; }
+.field-dark:disabled, [data-theme="dark"] .field-auto:disabled { color: #8ea3b6; background-color: #0e1f31; cursor: not-allowed; }
+.field-dark option, [data-theme="dark"] .field-auto option { color: #eef7fb; background: #12263b; }
+
+/* light by default */
+.field-auto { background-color: #ffffff; color: #172b3a; caret-color: #172b3a; border: 1px solid #b9c7d2; border-radius: 8px; }
+.field-auto::placeholder { color: #718096; opacity: 1; }
+.field-auto:focus { border-color: #0f9f94; box-shadow: 0 0 0 3px rgb(18 200 184 / 0.22); outline: none; }
+.field-auto:disabled { background-color: #eef2f5; color: #5b6b7a; cursor: not-allowed; }
+.field-auto option { color: #172b3a; background: #ffffff; }
+
+/* a light surface (e.g. a modal) inside a dark area goes back to the light variant */
+[data-theme="dark"] [data-theme="light"] .field-auto { background-color: #ffffff; color: #172b3a; caret-color: #172b3a; border-color: #b9c7d2; border-radius: 8px; }
+[data-theme="dark"] [data-theme="light"] .field-auto::placeholder { color: #718096; }
+[data-theme="dark"] [data-theme="light"] .field-auto option { color: #172b3a; background: #ffffff; }
+
+/* Browser autofill paints its own background; keep our colours readable in both variants */
+.field:-webkit-autofill, .field-auto:-webkit-autofill, .field input:-webkit-autofill {
+  -webkit-text-fill-color: #172b3a; caret-color: #172b3a;
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset; transition: background-color 9999s ease 0s;
+}
+.field-dark:-webkit-autofill, [data-theme="dark"] .field-auto:-webkit-autofill {
+  -webkit-text-fill-color: #eef7fb; caret-color: #7fe3f0;
+  -webkit-box-shadow: 0 0 0 1000px #12263b inset; transition: background-color 9999s ease 0s;
+}
+/* iOS zooms into inputs under 16px */
+@media (max-width: 640px) { .field, .field-auto, .field-dark { font-size: 16px; } }
+
+/* energetic gradients used sparingly (hero, primary actions) */
+/* primary action: solid sunrise orange, dark enough for white text (4.4:1) */
+.bg-dawn { background-color: #d94f0b; }
+.bg-dawn:hover { background-color: #c24509; }
+.bg-night { background: radial-gradient(120% 90% at 80% 0%, #1c4a6e 0%, #0b1b2e 55%, #071423 100%); }
+.text-glow { text-shadow: 0 0 24px rgb(127 227 240 / 0.35); }
+
+table.data { @apply w-full text-sm border-collapse; }
+table.data th { @apply label-caps text-left font-medium py-2 px-3 border-b border-current/15; }
+table.data td { @apply py-2 px-3 border-b border-current/10 align-top; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}
